@@ -8,9 +8,14 @@ opportunities from **verified** businesses, recruiters and scouts.
 > Nothing is uploaded or sent. Your clicks are kept only while the browser tab is open.
 
 ## How to open it
-1. Download or clone this folder.
-2. Double-click `index.html`. It opens in your web browser.
-   No server and no installs are needed.
+**Easiest:** download the one file `Rizeup-prototype.html` and double-click it
+(or drag it into Chrome or Edge). It has everything inside it.
+
+**From the full folder:** unzip the folder, then open `index.html`.
+No server and no installs are needed.
+
+After you change the code, run `python3 tools/build_single_file.py`
+to make a new `Rizeup-prototype.html`.
 
 ## Pages
 | Page | Address | What you can do |

@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Rizeup prototype: a social platform where creatives show their work, grow fans, collaborate and find real opportunities.">
+  <title>Rizeup</title>
+  <style>
+/* ==========================================================
+   Rizeup — styles
+   One accent color, light background, rounded corners, soft shadows.
+   Change the variables below to re-theme the whole app.
+   ========================================================== */
+:root {
+  --accent: #5b3df5;
+  --accent-600: #4a2ee0;
+  --accent-50: #f0edff;
+  --accent-100: #e2dcff;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #15151a;
+  --muted: #6b6f7b;
+  --line: #e7e8ec;
+  --danger: #e5484d;
+  --success: #12a150;
+  --verified: #1d9bf0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(16, 18, 27, .05), 0 4px 16px rgba(16, 18, 27, .06);
+  --shadow-lg: 0 12px 40px rgba(16, 18, 27, .18);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --sidebar: 236px;
+  --banner: 28px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--font); color: var(--text); background: var(--bg);
+  font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+body.no-scroll { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h1 { font-size: 1.6rem; letter-spacing: -.02em; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent-100); outline-offset: 2px; border-radius: 6px; }
+
+.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.tiny { font-size: .75rem; }
+.center { text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 100; }
+.skip-link:focus { left: 8px; }
+.small-caps { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+
+/* ---------- Prototype banner ---------- */
+.proto-banner {
+  position: sticky; top: 0; z-index: 40; height: var(--banner);
+  display: flex; align-items: center; justify-content: center;
+  background: #15151a; color: #fff; font-size: .75rem; padding: 0 12px; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.banner-short { display: none; }
+@media (max-width: 640px) { .banner-long { display: none; } .banner-short { display: inline; } }
+
+/* ---------- Logo ---------- */
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -.03em; }
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, var(--accent), #a855f7); font-size: 1.05rem; box-shadow: 0 4px 12px rgba(91, 61, 245, .35);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 40px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: .9rem;
+  border: 1px solid transparent; transition: background .15s, transform .1s, box-shadow .15s; white-space: nowrap;
+}
+.btn .icon { width: 18px; height: 18px; }
+.btn:active { transform: scale(.97); }
+.btn:disabled { cursor: default; opacity: .8; }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(91, 61, 245, .28); }
+.btn-primary:hover { background: var(--accent-600); }
+.btn-soft { background: var(--accent-50); color: var(--accent); }
+.btn-soft:hover { background: var(--accent-100); }
+.btn-ghost { background: var(--surface); border-color: var(--line); color: var(--text); }
+.btn-ghost:hover { background: #f2f3f6; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: .82rem; }
+.btn-lg { height: 46px; padding: 0 22px; font-size: .95rem; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%; display: inline-grid; place-items: center; color: var(--muted);
+  position: relative; transition: background .15s, color .15s;
+}
+.icon-btn:hover { background: #eef0f3; color: var(--text); }
+.link-btn { color: var(--accent); font-weight: 600; font-size: .85rem; }
+.link-btn:hover { text-decoration: underline; }
+
+/* ---------- Chips & badges ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); font-size: .85rem; font-weight: 500; white-space: nowrap;
+}
+.chip .icon { width: 15px; height: 15px; }
+.chip:hover { border-color: #cfd2da; }
+.chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+.chip-sm { height: 26px; padding: 0 10px; font-size: .75rem; }
+.chip-accent { background: var(--accent-50); border-color: var(--accent-100); color: var(--accent); }
+.chip-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.badge .icon { width: 14px; height: 14px; }
+.badge-open { background: #e6f7ee; color: var(--success); }
+.badge-empty { visibility: hidden; }
+.verified { display: inline-flex; align-items: center; gap: 3px; color: var(--verified); font-size: .75rem; font-weight: 600; vertical-align: middle; }
+.verified svg { width: 17px; height: 17px; flex: none; }
+.you-tag { font-size: .65rem; font-weight: 700; background: var(--accent-50); color: var(--accent); border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
+
+/* ---------- Avatars ---------- */
+.avatar {
+  display: inline-grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 700; flex: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .2); letter-spacing: .02em;
+}
+.avatar-xs { width: 28px; height: 28px; font-size: .65rem; }
+.avatar-sm { width: 36px; height: 36px; font-size: .75rem; }
+.avatar-md { width: 44px; height: 44px; font-size: .9rem; }
+.avatar-lg { width: 72px; height: 72px; font-size: 1.4rem; }
+.avatar-xl { width: 124px; height: 124px; font-size: 2.4rem; border: 5px solid var(--surface); box-shadow: var(--shadow); }
+.avatar-org { border-radius: 12px; }
+
+/* ---------- Layout ---------- */
+.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.main { min-height: calc(100vh - var(--banner)); padding: 24px; outline: none; }
+.page { max-width: 1040px; margin: 0 auto; }
+.page-narrow { max-width: 1040px; }
+.with-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 1040px; margin: 0 auto; }
+.with-aside > .page { max-width: none; margin: 0; }
+.aside { display: none; }
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.page-head p { margin-top: 4px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 0 14px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.empty { padding: 40px 24px; text-align: center; display: grid; justify-items: center; gap: 10px; }
+.empty > .icon { width: 36px; height: 36px; color: var(--muted); }
+
+/* Sidebar (computer) */
+.sidebar {
+  position: fixed; top: var(--banner); left: 0; bottom: 0; width: var(--sidebar); padding: 20px 14px;
+  background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; z-index: 20;
+}
+.sidebar .logo { padding: 4px 10px 18px; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px; height: 46px; padding: 0 12px; border-radius: 12px;
+  font-weight: 500; color: #3b3d45; position: relative; transition: background .15s;
+}
+.nav-item:hover { background: #f2f3f6; }
+.nav-item.active { background: var(--accent-50); color: var(--accent); font-weight: 700; }
+.nav-badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff;
+  font-size: .68rem; font-weight: 700; display: inline-grid; place-items: center; margin-left: auto;
+}
+.nav-badge[hidden] { display: none; }
+.create-btn { margin: 14px 4px 0; }
+.me-card { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; }
+.me-card:hover { background: #f2f3f6; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.who strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Top bar + bottom nav (phone) */
+.topbar, .bottomnav { display: none; }
+
+@media (min-width: 900px) {
+  .main { margin-left: var(--sidebar); padding: 28px 32px; }
+}
+@media (min-width: 1200px) {
+  .with-aside { grid-template-columns: minmax(0, 1fr) 300px; max-width: 1080px; }
+  .aside { display: grid; gap: 16px; align-content: start; position: sticky; top: calc(var(--banner) + 28px); }
+  .safety-mobile { display: none; }
+}
+@media (max-width: 899px) {
+  .sidebar { display: none; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: var(--banner); z-index: 30;
+    height: 56px; padding: 0 12px 0 16px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .logo { font-size: 1.15rem; }
+  .topbar .logo-mark { width: 30px; height: 30px; }
+  .topbar-actions { display: flex; gap: 4px; align-items: center; }
+  .topbar .nav-badge { position: absolute; top: 2px; right: 0; }
+  .topbar .icon-btn.active { color: var(--accent); }
+  .bottomnav {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottomnav a { display: grid; justify-items: center; gap: 2px; font-size: .68rem; font-weight: 600; color: var(--muted); padding: 4px 0; }
+  .bottomnav a.active { color: var(--accent); }
+  .bottomnav .bottom-create { align-self: center; justify-self: center; width: 48px; height: 38px; border-radius: 14px; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(91, 61, 245, .35); }
+  .bottomnav .bottom-create.active { color: #fff; }
+  .main { padding: 16px 14px calc(90px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 1.35rem; }
+  body.chat-open .bottomnav { display: none; }
+}
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 12px 16px; font-weight: 600; color: var(--muted);
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.tab .icon { width: 18px; height: 18px; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ---------- Feed ---------- */
+.feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 620px; width: 100%; margin: 0 auto; align-content: start; }
+.feed .tabs { margin-bottom: 0; position: sticky; top: var(--banner); background: var(--bg); z-index: 5; }
+@media (max-width: 899px) { .feed .tabs { top: calc(var(--banner) + 56px); } }
+.composer { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.composer-fake { flex: 1; background: #f2f3f6; border-radius: 999px; padding: 10px 16px; color: var(--muted); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.composer-icons { display: flex; gap: 6px; color: var(--accent); }
+.composer-icons .icon { width: 20px; height: 20px; }
+@media (max-width: 520px) { .composer-icons { display: none; } }
+
+.post { overflow: visible; }
+.post-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 14px 12px 16px; }
+.post-author { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.post-author:hover strong { text-decoration: underline; }
+.post-head-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.post-body { padding: 4px 16px 16px; display: grid; gap: 6px; justify-items: start; }
+.post-title { font-size: 1rem; }
+.post-actions { display: flex; align-items: center; gap: 2px; padding: 8px 8px 0; }
+.post-actions .spacer { flex: 1; }
+.act {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; border-radius: 999px;
+  color: #3b3d45; font-size: .85rem; font-weight: 600; transition: background .15s, color .15s;
+}
+.act:hover { background: #f2f3f6; }
+.act.like.on { color: #f0396b; }
+.act.like.on .icon { fill: #f0396b; stroke: #f0396b; }
+.act.save.on { color: var(--accent); }
+.act.save.on .icon { fill: var(--accent); }
+.act.pop .icon { animation: pop .35s ease; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* Menu (⋯) */
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute; right: 0; top: 40px; min-width: 180px; background: var(--surface); border-radius: 12px;
+  box-shadow: var(--shadow-lg); padding: 6px; z-index: 15; border: 1px solid var(--line);
+}
+.menu[hidden] { display: none; }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 8px; font-size: .9rem; text-align: left; }
+.menu button .icon { width: 18px; height: 18px; }
+.menu button:hover { background: #f2f3f6; }
+.menu-danger { color: var(--danger); }
+
+/* ---------- Media ---------- */
+.art { display: block; width: 100%; height: 100%; }
+.media { position: relative; overflow: hidden; background: #eee; }
+.media-image { aspect-ratio: 4 / 4.2; }
+.media-video { aspect-ratio: 16 / 10; }
+.media-audio { aspect-ratio: 16 / 9; }
+.media-video::after, .media-audio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.45)); pointer-events: none; }
+.play-btn {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  width: 68px; height: 68px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--text);
+  display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); transition: transform .15s;
+}
+.play-btn:hover { transform: translate(-50%, -50%) scale(1.06); }
+.play-btn .icon { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+.play-btn .i-play { margin-left: 4px; }
+.play-btn .i-pause, .media.playing .play-btn .i-play { display: none; }
+.media.playing .play-btn .i-pause { display: block; }
+.media.playing .play-btn { opacity: .0; }
+.media.playing:hover .play-btn, .media.playing .play-btn:focus-visible { opacity: 1; }
+.media-badge {
+  position: absolute; right: 12px; bottom: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
+  color: #fff; background: rgba(0, 0, 0, .45); padding: 3px 9px; border-radius: 999px; font-size: .75rem; font-weight: 600;
+}
+.media-badge .icon { width: 14px; height: 14px; }
+.progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .25); z-index: 2; }
+.progress span { display: block; height: 100%; width: 0; background: #fff; }
+.media.playing .progress span { animation: progress var(--play-secs, 10s) linear forwards; }
+@keyframes progress { to { width: 100%; } }
+.demo-note {
+  position: absolute; left: 12px; top: 12px; z-index: 2; color: #fff; background: rgba(0, 0, 0, .5);
+  font-size: .7rem; padding: 3px 8px; border-radius: 6px; opacity: 0; transition: opacity .2s;
+}
+.media.playing .demo-note { opacity: 1; }
+.wave { position: absolute; left: 16px; right: 16px; bottom: 26px; height: 34%; display: flex; align-items: center; gap: 3px; z-index: 1; }
+.wave span { flex: 1; background: rgba(255, 255, 255, .8); border-radius: 3px; min-height: 4px; transform-origin: center; }
+.media.playing .wave span { animation: bounce 0.9s ease-in-out infinite alternate; }
+.media.playing .wave span:nth-child(3n) { animation-delay: -.3s; }
+.media.playing .wave span:nth-child(3n+1) { animation-delay: -.6s; }
+@keyframes bounce { to { transform: scaleY(.4); } }
+.media-audio .play-btn { top: 38%; }
+
+.media-writing { background: linear-gradient(135deg, #fbf8f3, #f1ebe1); padding: 28px; display: grid; place-items: center; min-height: 260px; }
+.paper {
+  background: #fffdf9; border-radius: 6px; padding: 28px 28px 32px; max-width: 460px; width: 100%;
+  box-shadow: 0 2px 4px rgba(80, 60, 30, .08), 0 12px 30px rgba(80, 60, 30, .1); border: 1px solid #efe6d7;
+}
+.paper-kicker { display: flex; align-items: center; gap: 6px; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #a08a6a; font-weight: 700; }
+.paper-kicker .icon { width: 14px; height: 14px; }
+.paper-title { font-family: var(--serif); font-size: 1.45rem; margin: 10px 0 12px; font-weight: 700; }
+.paper-text { font-family: var(--serif); font-size: 1.05rem; line-height: 1.7; color: #3a3328; white-space: pre-line; }
+
+/* ---------- Tiles (grids of work) ---------- */
+.tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 700px) { .tile-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+.tile { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; display: block; box-shadow: var(--shadow); }
+.tile .art { transition: transform .3s; }
+.tile:hover .art { transform: scale(1.05); }
+.tile-writing { width: 100%; height: 100%; background: linear-gradient(135deg, #fbf8f3, #efe7da); display: grid; place-items: center; padding: 12px; font-family: var(--serif); font-weight: 700; color: #3a3328; text-align: center; font-size: .95rem; }
+.tile-type { position: absolute; top: 8px; right: 8px; color: #fff; background: rgba(0, 0, 0, .4); border-radius: 8px; width: 28px; height: 28px; display: grid; place-items: center; }
+.tile-writing + .tile-type { color: #3a3328; background: rgba(255,255,255,.7); }
+.tile-type .icon { width: 16px; height: 16px; }
+.tile-hover {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: rgba(0, 0, 0, .35); color: #fff; font-weight: 700; opacity: 0; transition: opacity .2s;
+}
+.tile-hover .icon { fill: #fff; stroke: #fff; width: 18px; height: 18px; }
+.tile:hover .tile-hover, .tile:focus-visible .tile-hover { opacity: 1; }
+
+/* ---------- Side cards ---------- */
+.side-card { padding: 18px; display: grid; gap: 12px; }
+.side-card h3 { display: flex; align-items: center; gap: 6px; }
+.see-all { color: var(--accent); font-weight: 600; font-size: .85rem; }
+.creator-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.creator-row-link { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mini-opp { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #f7f7fa; }
+.mini-opp:hover { background: var(--accent-50); }
+.mini-opp strong { font-size: .88rem; }
+.side-foot { text-align: center; }
+
+/* ---------- Explore ---------- */
+.search {
+  display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0 16px; height: 48px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.search .icon { color: var(--muted); }
+.search input { flex: 1; border: 0; outline: 0; background: none; height: 100%; font-size: .95rem; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.cat-tile {
+  position: relative; height: 84px; border-radius: 14px; color: #fff; padding: 12px 14px; display: flex; flex-direction: column;
+  justify-content: space-between; font-weight: 700; overflow: hidden; box-shadow: var(--shadow); transition: transform .15s;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.cat-tile:hover { transform: translateY(-2px); }
+.cat-tile.active { outline: 3px solid var(--text); outline-offset: 2px; }
+.cat-tile .icon { width: 22px; height: 22px; opacity: .9; }
+@media (max-width: 520px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } .cat-tile { height: 74px; font-size: .82rem; } }
+.creator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+@media (max-width: 520px) { .creator-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+.creator-card { padding: 18px 14px; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.creator-card-link { display: grid; justify-items: center; gap: 4px; }
+.creator-card-link strong { margin-top: 6px; }
+
+/* ---------- Profile ---------- */
+.profile .cover { height: 180px; border-radius: var(--radius); overflow: hidden; }
+.profile-head { margin: -60px 16px 18px; position: relative; padding: 0 24px 22px; display: grid; gap: 4px; }
+.profile-photo { margin-top: -62px; }
+.profile-main { display: grid; gap: 8px; }
+.profile-name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.handle { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.handle .icon { width: 15px; height: 15px; }
+.roles { font-weight: 700; color: var(--accent); }
+.bio { max-width: 60ch; }
+.stats { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: .9rem; color: var(--muted); }
+.stats strong { color: var(--text); }
+.links { display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.profile-actions .menu { top: 44px; }
+@media (max-width: 600px) {
+  .profile .cover { height: 130px; }
+  .profile-head { margin: -50px 0 16px; padding: 0 16px 18px; }
+  .avatar-xl { width: 100px; height: 100px; font-size: 2rem; }
+  .profile-photo { margin-top: -50px; }
+}
+
+/* ---------- Opportunities ---------- */
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.select-wrap select, .field select {
+  appearance: none; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+  padding: 0 38px 0 16px; font-weight: 500; font-size: .88rem; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6f7b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
+}
+@media (max-width: 520px) { .filters .select-wrap { flex: 1 1 140px; } .filters select { width: 100%; } }
+.result-count { margin: 6px 0 12px; }
+.opp, .collab { padding: 18px 20px; display: grid; gap: 10px; }
+.opp-head { display: flex; align-items: center; gap: 12px; }
+.opp-head .who { flex: 1; display: block; }
+.opp-head .who strong { margin-right: 4px; }
+.opp-head .who .small { display: block; }
+.opp-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.opp-title, .collab-title { font-size: 1.12rem; }
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .9rem; }
+.facts li { display: flex; gap: 8px; align-items: center; }
+.facts .icon { width: 18px; height: 18px; color: var(--accent); }
+.deadline { font-style: normal; color: #b4540a; font-weight: 600; }
+.opp-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.safety { padding: 18px 20px; background: #fffbea; border: 1px solid #f5e3a3; box-shadow: none; }
+.safety h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #7a5a00; }
+.safety h3 .icon { color: #c08a00; }
+.safety ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .88rem; color: #4c3d10; }
+.safety-mobile { margin-bottom: 16px; }
+
+/* ---------- Collab ---------- */
+.collab-grid { display: grid; gap: 16px; }
+@media (min-width: 1000px) { .collab-grid { grid-template-columns: 1fr 1fr; } }
+.collab .post-head { padding: 0; }
+
+/* ---------- Create ---------- */
+.create-grid { display: grid; gap: 24px; }
+@media (min-width: 1000px) { .create-grid { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } .create-preview { position: sticky; top: calc(var(--banner) + 28px); } }
+.create-form { padding: 22px; display: grid; gap: 22px; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 14px; min-width: 0; }
+legend { font-weight: 700; font-size: 1rem; margin-bottom: 12px; padding: 0; }
+.type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 560px) { .type-grid { grid-template-columns: repeat(2, 1fr); } }
+.type-card input { position: absolute; opacity: 0; pointer-events: none; }
+.type-inner {
+  display: grid; justify-items: center; gap: 4px; text-align: center; padding: 16px 8px; border-radius: 14px;
+  border: 2px solid var(--line); cursor: pointer; transition: border-color .15s, background .15s;
+}
+.type-inner .icon { width: 26px; height: 26px; color: var(--accent); }
+.type-card input:checked + .type-inner { border-color: var(--accent); background: var(--accent-50); }
+.type-card input:focus-visible + .type-inner { outline: 3px solid var(--accent-100); }
+.dropzone {
+  display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 14px; border: 2px dashed #d5d7de; background: #fafafc;
+}
+.dropzone > .icon { width: 30px; height: 30px; color: var(--muted); }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatch { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; position: relative; box-shadow: var(--shadow); }
+.swatch input { position: absolute; opacity: 0; }
+.swatch:has(input:checked) { outline: 3px solid var(--text); outline-offset: 3px; }
+.swatch:has(input:focus-visible) { outline: 3px solid var(--accent-100); outline-offset: 3px; }
+.form-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 18px; }
+.form-foot p { display: flex; align-items: center; gap: 6px; }
+.form-foot .icon { width: 16px; height: 16px; }
+.form-error { color: var(--danger); font-weight: 600; font-size: .9rem; }
+.req { color: var(--danger); font-style: normal; }
+.preview-card .menu-wrap { display: none; }
+
+/* ---------- Form fields ---------- */
+.field { display: grid; gap: 6px; font-size: .88rem; font-weight: 600; }
+.field[hidden] { display: none; }
+.field input, .field textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; font-weight: 400;
+  font-size: .95rem; background: var(--surface); outline: none; transition: border-color .15s, box-shadow .15s; resize: vertical;
+}
+.field select { width: 100%; border-radius: 12px; font-weight: 400; font-size: .95rem; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-50); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .field-row { grid-template-columns: 1fr; } }
+
+/* ---------- Messages ---------- */
+.messages { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; max-width: 1080px; height: calc(100vh - var(--banner) - 56px); }
+.conv-list { overflow-y: auto; padding: 8px; }
+.conv-list-title { font-size: 1.25rem; padding: 12px 12px 10px; }
+.conv { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; position: relative; }
+.conv:hover { background: #f5f6f8; }
+.conv.active { background: var(--accent-50); }
+.conv-main { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.conv-top { display: flex; align-items: center; gap: 4px; }
+.conv-top strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-top .tiny { margin-left: auto; flex: none; }
+.conv-last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv.unread .conv-last { color: var(--text); font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.chat { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.chat-empty { align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 24px; }
+.chat-empty > .icon { width: 40px; height: 40px; color: var(--muted); }
+.chat-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.chat-head .post-author { flex: 1; }
+.back-btn { display: none; }
+.chat-body { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 8px; background: #fafafc; }
+.chat-notice { align-self: center; display: flex; align-items: center; gap: 6px; font-size: .75rem; color: #7a5a00; background: #fffbea; border: 1px solid #f5e3a3; padding: 6px 12px; border-radius: 999px; margin-bottom: 8px; text-align: center; }
+.chat-notice .icon { width: 14px; height: 14px; }
+.bubble-row { display: flex; }
+.bubble-row.mine { justify-content: flex-end; }
+.bubble { max-width: 75%; background: var(--surface); border: 1px solid var(--line); padding: 9px 14px; border-radius: 18px 18px 18px 6px; font-size: .92rem; overflow-wrap: anywhere; }
+.mine .bubble { background: var(--accent); color: #fff; border-color: var(--accent); border-radius: 18px 18px 6px 18px; }
+.bubble-time { display: block; font-size: .65rem; opacity: .6; margin-top: 2px; text-align: right; }
+.typing { display: flex; gap: 4px; padding: 12px 14px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: #b5b8c2; animation: blink 1s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; }
+.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 50% { opacity: .3; transform: translateY(-2px); } }
+.chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.chat-form input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; height: 44px; outline: none; }
+.chat-form input:focus { border-color: var(--accent); }
+.send-btn { width: 44px; height: 44px; background: var(--accent); color: #fff; }
+.send-btn:hover { background: var(--accent-600); color: #fff; }
+.send-btn .icon { width: 20px; height: 20px; }
+@media (max-width: 899px) {
+  .messages { grid-template-columns: 1fr; height: auto; }
+  .messages.has-active .conv-list { display: none; }
+  .messages:not(.has-active) .chat { display: none; }
+  .messages.has-active .chat { position: fixed; inset: calc(var(--banner) + 56px) 0 0 0; border-radius: 0; z-index: 25; }
+  .back-btn { display: inline-grid; }
+}
+
+/* ---------- Modal ---------- */
+.modal-root { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-root.open { display: flex; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(15, 16, 22, .55); animation: fade .15s; }
+.modal {
+  position: relative; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-lg); width: 100%; max-width: 480px;
+  max-height: calc(100vh - 32px); overflow-y: auto; padding: 26px; animation: rise .2s ease;
+}
+.modal h2 { margin-bottom: 6px; padding-right: 32px; }
+.modal form { display: grid; gap: 14px; }
+.modal-wide { max-width: 600px; padding: 0; background: transparent; box-shadow: none; }
+.modal-wide .modal-close { background: rgba(255, 255, 255, .95); z-index: 3; }
+.modal-close { position: absolute; right: 12px; top: 12px; }
+.post-modal .post { box-shadow: var(--shadow-lg); }
+.post-modal .post-head { padding-right: 56px; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@media (max-width: 600px) {
+  .modal-root { align-items: flex-end; padding: 0; }
+  .modal { border-radius: 20px 20px 0 0; max-height: 90vh; padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .modal-wide { padding: 0; max-height: 92vh; }
+  .modal-wide .post { border-radius: 20px 20px 0 0; }
+}
+.dialog-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-50); color: var(--accent); margin-bottom: 12px; }
+.center .dialog-icon { margin: 0 auto 12px; }
+.dialog-icon.danger { background: #fdecec; color: var(--danger); }
+.dialog-icon.ok { background: #e6f7ee; color: var(--success); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.dialog-actions.center { justify-content: center; }
+.center p { margin: 8px 0; }
+.reasons { display: grid; gap: 6px; }
+.radio { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-size: .92rem; }
+.radio:has(input:checked) { border-color: var(--accent); background: var(--accent-50); }
+.radio input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+.safety-inline { display: flex; gap: 8px; align-items: center; font-size: .82rem; color: #7a5a00; background: #fffbea; border-radius: 10px; padding: 10px 12px; }
+.safety-inline .icon { width: 18px; height: 18px; }
+.comments { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 14px; max-height: 45vh; overflow-y: auto; }
+.comment { display: flex; gap: 10px; }
+.comment p { font-size: .92rem; }
+.comment-form { display: flex !important; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.comment-form input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; height: 40px; padding: 0 14px; outline: none; }
+.comment-form input:focus { border-color: var(--accent); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 30px); z-index: 80;
+  background: #15151a; color: #fff; padding: 12px 20px; border-radius: 999px; font-size: .9rem; font-weight: 500;
+  box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 899px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#" data-action="skip">Skip to content</a>
+
+  <!-- Prototype banner -->
+  <div class="proto-banner" role="note"><span class="banner-long">Prototype · All people, companies and posts are made up · Nothing is uploaded or sent</span><span class="banner-short">Prototype · Example data only</span></div>
+
+  <!-- Top bar (phone only) -->
+  <header class="topbar">
+    <a href="#/" class="logo" aria-label="Rizeup home"><span class="logo-mark">R</span>Rizeup</a>
+    <div class="topbar-actions">
+      <a href="#/messages" class="icon-btn" data-nav="messages" data-icon="message" aria-label="Messages"><span class="nav-badge" data-unread hidden></span></a>
+      <a href="#/profile/me" class="icon-btn" data-nav="profile" aria-label="My profile"><span data-me-avatar="xs"></span></a>
+    </div>
+  </header>
+
+  <!-- Side bar (computer) -->
+  <nav class="sidebar" aria-label="Main">
+    <a href="#/" class="logo" aria-label="Rizeup home"><span class="logo-mark">R</span><span class="logo-text">Rizeup</span></a>
+    <a href="#/" class="nav-item" data-nav="home" data-icon="home"><span>Home</span></a>
+    <a href="#/explore" class="nav-item" data-nav="explore" data-icon="explore"><span>Explore</span></a>
+    <a href="#/opportunities" class="nav-item" data-nav="opportunities" data-icon="briefcase"><span>Opportunities</span></a>
+    <a href="#/collab" class="nav-item" data-nav="collab" data-icon="users"><span>Collab board</span></a>
+    <a href="#/messages" class="nav-item" data-nav="messages" data-icon="message"><span>Messages</span><span class="nav-badge" data-unread hidden></span></a>
+    <a href="#/profile/me" class="nav-item" data-nav="profile" data-icon="user"><span>Profile</span></a>
+    <a href="#/create" class="btn btn-primary btn-lg create-btn" data-icon="plus"><span>Create</span></a>
+    <a href="#/profile/me" class="me-card">
+      <span data-me-avatar="sm"></span>
+      <span class="who"><strong data-me-name></strong><span class="muted small" data-me-roles></span></span>
+    </a>
+  </nav>
+
+  <!-- Page content is drawn here by js/app.js -->
+  <main id="app" class="main" tabindex="-1"></main>
+
+  <!-- Bottom navigation (phone only) -->
+  <nav class="bottomnav" aria-label="Main">
+    <a href="#/" data-nav="home" data-icon="home"><span>Home</span></a>
+    <a href="#/explore" data-nav="explore" data-icon="explore"><span>Explore</span></a>
+    <a href="#/create" data-nav="create" class="bottom-create" aria-label="Create post" data-icon="plus"></a>
+    <a href="#/opportunities" data-nav="opportunities" data-icon="briefcase"><span>Jobs</span></a>
+    <a href="#/collab" data-nav="collab" data-icon="users"><span>Collab</span></a>
+  </nav>
+
+  <div id="modal-root" class="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Order matters: data → store → helpers → components → pages → app -->
+  <script>
+/*
+ * Rizeup — EXAMPLE DATA ONLY
+ * ---------------------------------------------------------------
+ * Every name, company, post and message in this file is made up.
+ *
+ * This file is the "fake database". The rest of the app never reads
+ * it directly: it goes through js/store.js. In a later phase you can
+ * delete this file and make store.js load the same shapes of data
+ * from a real server / database instead.
+ *
+ * Shapes (think of each one as a database table):
+ *   categories     { id, label, colors[2] }
+ *   creators       { id, name, handle, roles[], category, bio, location,
+ *                    followers, following, openToWork, links[], colors[2] }
+ *   organizations  { id, name, kind, about, location, verified, colors[2] }
+ *   posts          { id, creatorId, type, title, caption, category, likes,
+ *                    comments, shares, createdAt, art{colors[], shape},
+ *                    duration?, excerpt? }
+ *   opportunities  { id, orgId, title, kind, category, location, remote,
+ *                    pay, deadline, description }
+ *   collabs        { id, creatorId, title, description, category,
+ *                    lookingFor, location, createdAt }
+ *   conversations  { id, withId, withType, messages[{ from, text, time }] }
+ */
+(function () {
+  "use strict";
+
+  // Helper: an ISO date that is `hours` hours before now.
+  function ago(hours) {
+    return new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  }
+  // Helper: an ISO date that is `days` days after now (for deadlines).
+  function inDays(days) {
+    return new Date(Date.now() + days * 86400 * 1000).toISOString();
+  }
+
+  var categories = [
+    { id: "music",       label: "Music",            colors: ["#ff5f6d", "#ffc371"] },
+    { id: "art",         label: "Art",              colors: ["#7f5af0", "#2cb1bc"] },
+    { id: "writing",     label: "Writing",          colors: ["#355c7d", "#c06c84"] },
+    { id: "film",        label: "Film and Acting",  colors: ["#141e30", "#ef473a"] },
+    { id: "dance",       label: "Dance",            colors: ["#f857a6", "#ff5858"] },
+    { id: "modeling",    label: "Modeling",         colors: ["#c471f5", "#fa71cd"] },
+    { id: "comics",      label: "Comics",           colors: ["#f7971e", "#ffd200"] },
+    { id: "photography", label: "Photography",      colors: ["#0f2027", "#2c5364"] },
+    { id: "books",       label: "Books",            colors: ["#8e6e53", "#e0c3a0"] },
+    { id: "fashion",     label: "Fashion",          colors: ["#ee0979", "#ff6a00"] },
+    { id: "more",        label: "More",             colors: ["#56ab2f", "#a8e063"] }
+  ];
+
+  // The person "using" the prototype. In a later phase this comes from login.
+  var currentUser = {
+    id: "me",
+    name: "Alex Kim",
+    handle: "alexkim",
+    roles: ["Guitarist", "Composer"],
+    category: "music",
+    bio: "Indie guitarist writing film-style music. Looking for singers and directors.",
+    location: "Portland, OR",
+    followers: 312,
+    following: ["c1", "c2", "c3", "c8", "c10", "c12", "c19"],
+    openToWork: true,
+    links: [{ label: "alexkim.example", url: "#" }],
+    colors: ["#5b3df5", "#22d3ee"]
+  };
+
+  var creators = [
+    { id: "c1",  name: "Maya Okafor",     handle: "mayasings",     roles: ["Singer", "Songwriter"],          category: "music",       location: "Atlanta, GA",     followers: 48200,  following: 310, openToWork: true,  colors: ["#ff5f6d", "#ffc371"], bio: "Soul singer with a pen. Writing songs about home, love and late buses.", links: [{ label: "Listen on my site", url: "#" }, { label: "Booking", url: "#" }] },
+    { id: "c2",  name: "Jonah Reyes",     handle: "jonahbeats",    roles: ["Beat Producer", "DJ"],           category: "music",       location: "Los Angeles, CA", followers: 21900,  following: 540, openToWork: true,  colors: ["#00c6ff", "#0072ff"], bio: "Boom-bap and lo-fi beats. 200+ beats made this year. Let's build.", links: [{ label: "Beat store", url: "#" }] },
+    { id: "c3",  name: "Lina Park",       handle: "linadraws",     roles: ["Illustrator", "Painter"],        category: "art",         location: "Seoul / Toronto", followers: 87400,  following: 220, openToWork: false, colors: ["#7f5af0", "#2cb1bc"], bio: "Soft colors, loud feelings. Gouache and digital paint.", links: [{ label: "Portfolio", url: "#" }, { label: "Print shop", url: "#" }] },
+    { id: "c4",  name: "Theo Brandt",     handle: "theowrites",    roles: ["Novelist", "Poet"],              category: "writing",     location: "Chicago, IL",     followers: 9300,   following: 180, openToWork: true,  colors: ["#355c7d", "#c06c84"], bio: "Short fiction about small towns. First novel coming next spring.", links: [{ label: "Newsletter", url: "#" }] },
+    { id: "c5",  name: "Ama Mensah",      handle: "amaacts",       roles: ["Actor", "Voice Actor"],          category: "film",        location: "London, UK",      followers: 33100,  following: 410, openToWork: true,  colors: ["#141e30", "#ef473a"], bio: "Stage and screen. Accents: West African, RP, General American.", links: [{ label: "Showreel", url: "#" }, { label: "Agent contact", url: "#" }] },
+    { id: "c6",  name: "Rio Santos",      handle: "riomoves",      roles: ["Dancer", "Choreographer"],       category: "dance",       location: "Miami, FL",       followers: 61500,  following: 600, openToWork: true,  colors: ["#f857a6", "#ff5858"], bio: "Hip-hop and Afro-house. I teach every Saturday.", links: [{ label: "Classes", url: "#" }] },
+    { id: "c7",  name: "Sasha Volkova",   handle: "sashav",        roles: ["Model", "Stylist"],              category: "modeling",    location: "New York, NY",    followers: 120400, following: 350, openToWork: true,  colors: ["#c471f5", "#fa71cd"], bio: "Editorial and runway. Styling for small brands on the side.", links: [{ label: "Comp card", url: "#" }] },
+    { id: "c8",  name: "Kenji Mori",      handle: "kenjiink",      roles: ["Comic Artist", "Storyboard Artist"], category: "comics",  location: "Osaka, JP",       followers: 54800,  following: 150, openToWork: false, colors: ["#f7971e", "#ffd200"], bio: "Making a weekly sci-fi web comic: 'Orbit Diner'.", links: [{ label: "Read Orbit Diner", url: "#" }] },
+    { id: "c9",  name: "Priya Nair",      handle: "priyaframes",   roles: ["Photographer"],                  category: "photography", location: "Mumbai, IN",      followers: 40200,  following: 290, openToWork: true,  colors: ["#0f2027", "#2c5364"], bio: "Portraits and city light. Available for editorial work.", links: [{ label: "Portfolio", url: "#" }] },
+    { id: "c10", name: "Diego Alvarez",   handle: "diegofilms",    roles: ["Filmmaker", "Editor"],           category: "film",        location: "Mexico City, MX", followers: 27700,  following: 330, openToWork: true,  colors: ["#e65c00", "#f9d423"], bio: "Short films and music videos. Two festival selections in 2026.", links: [{ label: "Vimeo-style reel", url: "#" }] },
+    { id: "c11", name: "Zoe Laurent",     handle: "zoelaurent",    roles: ["Fashion Designer"],              category: "fashion",     location: "Paris, FR",       followers: 73900,  following: 260, openToWork: false, colors: ["#ee0979", "#ff6a00"], bio: "Upcycled denim and bold cuts. Small batch only.", links: [{ label: "Lookbook", url: "#" }] },
+    { id: "c12", name: "Marcus Bell",     handle: "marcusbars",    roles: ["Rapper", "Lyricist"],            category: "music",       location: "Detroit, MI",     followers: 15600,  following: 480, openToWork: true,  colors: ["#232526", "#5b3df5"], bio: "Bars about the city that raised me. Looking for producers.", links: [{ label: "Mixtape", url: "#" }] },
+    { id: "c13", name: "Nora Lindqvist",  handle: "noraauthor",    roles: ["Author", "Illustrator"],         category: "books",       location: "Stockholm, SE",   followers: 18800,  following: 140, openToWork: false, colors: ["#8e6e53", "#e0c3a0"], bio: "Picture books for kids who ask too many questions.", links: [{ label: "My books", url: "#" }] },
+    { id: "c14", name: "Felix Adeyemi",   handle: "felixforms",    roles: ["Sculptor", "3D Artist"],         category: "art",         location: "Berlin, DE",      followers: 12400,  following: 200, openToWork: true,  colors: ["#11998e", "#38ef7d"], bio: "Clay, steel and polygons. Public art commissions open.", links: [{ label: "Studio", url: "#" }] },
+    { id: "c15", name: "Isla Moreno",     handle: "islamoreno",    roles: ["Singer", "Actor"],               category: "music",       location: "Madrid, ES",      followers: 39500,  following: 390, openToWork: true,  colors: ["#fc466b", "#3f5efb"], bio: "Musical theatre kid who never grew out of it.", links: [{ label: "Showreel", url: "#" }] },
+    { id: "c16", name: "Omar Haddad",     handle: "omarstreets",   roles: ["Street Photographer", "Videographer"], category: "photography", location: "Cairo, EG", followers: 22300, following: 310, openToWork: true, colors: ["#3a1c71", "#ffaf7b"], bio: "Strangers, shadows and good timing.", links: [{ label: "Photo zine", url: "#" }] },
+    { id: "c17", name: "Bea Kowalski",    handle: "beaballet",     roles: ["Ballet Dancer", "Teacher"],      category: "dance",       location: "Warsaw, PL",      followers: 28600,  following: 170, openToWork: false, colors: ["#ffafbd", "#ffc3a0"], bio: "Principal dancer. Teaching adult beginners is my joy.", links: [{ label: "Workshops", url: "#" }] },
+    { id: "c18", name: "Leo Tanaka",      handle: "leoanimates",   roles: ["Animator", "Comic Artist"],      category: "comics",      location: "Vancouver, CA",   followers: 31200,  following: 260, openToWork: true,  colors: ["#4776e6", "#8e54e9"], bio: "2D animation, loops and tiny stories.", links: [{ label: "Reel", url: "#" }] },
+    { id: "c19", name: "Grace Whitfield", handle: "gracepoems",    roles: ["Poet", "Spoken Word Artist"],    category: "writing",     location: "Nairobi, KE",     followers: 14700,  following: 230, openToWork: true,  colors: ["#614385", "#516395"], bio: "Poems you can say out loud. Open mic host.", links: [{ label: "Poetry blog", url: "#" }] },
+    { id: "c20", name: "Sam Rivera",      handle: "samglow",       roles: ["Makeup Artist", "Model"],        category: "fashion",     location: "Austin, TX",      followers: 26900,  following: 420, openToWork: true,  colors: ["#f953c6", "#b91d73"], bio: "Editorial makeup and bold looks. They/them.", links: [{ label: "Bookings", url: "#" }] }
+  ];
+
+  // Only VERIFIED organizations can post opportunities.
+  var organizations = [
+    { id: "o1", name: "Northlume Records",       kind: "Business",  verified: true, location: "Los Angeles, CA", colors: ["#0f0c29", "#5b3df5"], about: "Independent record label for soul, hip-hop and indie." },
+    { id: "o2", name: "Brightframe Casting Co.", kind: "Recruiter", verified: true, location: "London, UK",      colors: ["#141e30", "#ef473a"], about: "Casting for film, TV and commercials." },
+    { id: "o3", name: "Velvetline Models",       kind: "Scout",     verified: true, location: "New York, NY",    colors: ["#c471f5", "#fa71cd"], about: "Model management and scouting." },
+    { id: "o4", name: "Harborglow Arts Festival", kind: "Business", verified: true, location: "Miami, FL",       colors: ["#f857a6", "#ff5858"], about: "Yearly music, dance and visual art festival." },
+    { id: "o5", name: "Paperkite Press",         kind: "Business",  verified: true, location: "Chicago, IL",     colors: ["#8e6e53", "#e0c3a0"], about: "Small publisher of fiction, poetry and picture books." },
+    { id: "o6", name: "Pixelwell Animation",     kind: "Business",  verified: true, location: "Vancouver, CA",   colors: ["#4776e6", "#8e54e9"], about: "Animation studio for series and ads." },
+    { id: "o7", name: "Lanternhouse Theatre",    kind: "Business",  verified: true, location: "Madrid, ES",      colors: ["#e65c00", "#f9d423"], about: "Musical theatre and new plays." },
+    { id: "o8", name: "Jordan Ellis",            kind: "Talent Scout", verified: true, location: "Atlanta, GA",  colors: ["#11998e", "#38ef7d"], about: "Independent music and dance scout." }
+  ];
+
+  // type: image | video | audio | writing
+  // art.shape: circles | waves | grid | sun | blob | stripes | mountains | rings
+  var posts = [
+    { id: "p1",  creatorId: "c1",  type: "audio",   title: "Late Bus Home (demo)",      caption: "Wrote this on the 2am bus. Rough demo, real feelings.", category: "music", likes: 4210, comments: 312, shares: 120, createdAt: ago(2),  duration: "3:12", art: { colors: ["#ff5f6d", "#ffc371"], shape: "waves" } },
+    { id: "p2",  creatorId: "c1",  type: "video",   title: "Live at the Corner Room",   caption: "Thank you to everyone who came out. Full set soon!", category: "music", likes: 6120, comments: 401, shares: 230, createdAt: ago(30), duration: "1:45", art: { colors: ["#c94b4b", "#4b134f"], shape: "rings" } },
+    { id: "p3",  creatorId: "c2",  type: "audio",   title: "Rainy Tape #7",             caption: "Free for non-profit use. Tag me if you write to it.", category: "music", likes: 2380, comments: 188, shares: 340, createdAt: ago(4),  duration: "2:30", art: { colors: ["#00c6ff", "#0072ff"], shape: "grid" } },
+    { id: "p4",  creatorId: "c2",  type: "video",   title: "Making a beat in 10 min",   caption: "Sample flip from an old vinyl. Speed run.", category: "music", likes: 3900, comments: 260, shares: 180, createdAt: ago(50), duration: "10:02", art: { colors: ["#1d2b64", "#f8cdda"], shape: "stripes" } },
+    { id: "p5",  creatorId: "c3",  type: "image",   title: "Garden of Small Moons",     caption: "Gouache on paper. 30 x 40 cm. Prints next week.", category: "art", likes: 9800, comments: 520, shares: 410, createdAt: ago(1),  art: { colors: ["#7f5af0", "#2cb1bc"], shape: "circles" } },
+    { id: "p6",  creatorId: "c3",  type: "image",   title: "Morning Tea Study",         caption: "Color study before the big piece.", category: "art", likes: 5400, comments: 190, shares: 88,  createdAt: ago(70), art: { colors: ["#ffecd2", "#fcb69f"], shape: "blob" } },
+    { id: "p7",  creatorId: "c4",  type: "writing", title: "The Last Diner on Route 9", caption: "Opening page of a new short story. Thoughts?", category: "writing", likes: 1120, comments: 96, shares: 40, createdAt: ago(6), excerpt: "The coffee was always too hot and the pie was always too sweet, and that is exactly why Marta kept the lights on until 3 a.m., waiting for someone who had promised to come back.", art: { colors: ["#fdfbfb", "#ebedee"], shape: "stripes" } },
+    { id: "p8",  creatorId: "c4",  type: "writing", title: "Small Town, Big Sky",       caption: "A poem for my hometown.", category: "writing", likes: 860, comments: 54, shares: 31, createdAt: ago(90), excerpt: "We measured time in harvests, / in the slow turn of the water tower's shadow, / in who left and who stayed / and who came back changed.", art: { colors: ["#fdfbfb", "#ebedee"], shape: "stripes" } },
+    { id: "p9",  creatorId: "c5",  type: "video",   title: "Monologue: 'The Letter'",   caption: "Self-tape practice. Notes welcome!", category: "film", likes: 3300, comments: 240, shares: 75, createdAt: ago(8), duration: "2:05", art: { colors: ["#141e30", "#ef473a"], shape: "sun" } },
+    { id: "p10", creatorId: "c5",  type: "audio",   title: "Voice Reel 2026",           caption: "Narration, animation and ads in one minute.", category: "film", likes: 1900, comments: 110, shares: 60, createdAt: ago(120), duration: "1:00", art: { colors: ["#232526", "#ef473a"], shape: "waves" } },
+    { id: "p11", creatorId: "c6",  type: "video",   title: "Afro-house combo",          caption: "Learn this in Saturday class. Count is slow then fast.", category: "dance", likes: 11200, comments: 800, shares: 960, createdAt: ago(3), duration: "0:58", art: { colors: ["#f857a6", "#ff5858"], shape: "rings" } },
+    { id: "p12", creatorId: "c6",  type: "image",   title: "Rooftop rehearsal",         caption: "Golden hour with the crew.", category: "dance", likes: 7300, comments: 210, shares: 120, createdAt: ago(80), art: { colors: ["#ff9966", "#ff5e62"], shape: "mountains" } },
+    { id: "p13", creatorId: "c7",  type: "image",   title: "Editorial: Blue Hour",      caption: "Shot for an indie magazine. Styling by me.", category: "modeling", likes: 15400, comments: 640, shares: 300, createdAt: ago(5), art: { colors: ["#c471f5", "#fa71cd"], shape: "blob" } },
+    { id: "p14", creatorId: "c7",  type: "video",   title: "Runway walk practice",      caption: "Posture first, then attitude.", category: "modeling", likes: 9100, comments: 380, shares: 150, createdAt: ago(100), duration: "0:40", art: { colors: ["#434343", "#c471f5"], shape: "stripes" } },
+    { id: "p15", creatorId: "c8",  type: "image",   title: "Orbit Diner — Ch. 12",      caption: "New chapter! The robot waiter finally talks.", category: "comics", likes: 8800, comments: 710, shares: 520, createdAt: ago(7), art: { colors: ["#f7971e", "#ffd200"], shape: "grid" } },
+    { id: "p16", creatorId: "c8",  type: "image",   title: "Character sheet: Pip",      caption: "Pip's design, three angles.", category: "comics", likes: 4600, comments: 200, shares: 140, createdAt: ago(130), art: { colors: ["#fceabb", "#f8b500"], shape: "circles" } },
+    { id: "p17", creatorId: "c9",  type: "image",   title: "Monsoon Portraits",         caption: "Strangers who said yes. Mumbai, July.", category: "photography", likes: 6700, comments: 300, shares: 210, createdAt: ago(9), art: { colors: ["#0f2027", "#2c5364"], shape: "rings" } },
+    { id: "p18", creatorId: "c9",  type: "image",   title: "City Light No. 4",          caption: "35mm, no edits.", category: "photography", likes: 3900, comments: 120, shares: 70, createdAt: ago(140), art: { colors: ["#134e5e", "#71b280"], shape: "mountains" } },
+    { id: "p19", creatorId: "c10", type: "video",   title: "Short film: 'Paper Planes'", caption: "Our festival short is now online. 12 minutes.", category: "film", likes: 5200, comments: 430, shares: 390, createdAt: ago(11), duration: "12:10", art: { colors: ["#e65c00", "#f9d423"], shape: "sun" } },
+    { id: "p20", creatorId: "c10", type: "video",   title: "Music video BTS",           caption: "How we lit the night scene with two lamps.", category: "film", likes: 2600, comments: 150, shares: 90, createdAt: ago(160), duration: "4:20", art: { colors: ["#1f1c2c", "#928dab"], shape: "rings" } },
+    { id: "p21", creatorId: "c11", type: "image",   title: "Upcycled Denim Jacket",     caption: "Five old jeans, one new jacket.", category: "fashion", likes: 12800, comments: 560, shares: 610, createdAt: ago(12), art: { colors: ["#2b5876", "#4e4376"], shape: "stripes" } },
+    { id: "p22", creatorId: "c11", type: "image",   title: "Spring sketches",           caption: "From sketchbook to studio.", category: "fashion", likes: 6900, comments: 240, shares: 130, createdAt: ago(170), art: { colors: ["#ee0979", "#ff6a00"], shape: "blob" } },
+    { id: "p23", creatorId: "c12", type: "audio",   title: "Concrete Garden (verse)",   caption: "Need a beat for this. Producers, DM me.", category: "music", likes: 2100, comments: 190, shares: 80, createdAt: ago(14), duration: "0:52", art: { colors: ["#232526", "#5b3df5"], shape: "grid" } },
+    { id: "p24", creatorId: "c12", type: "video",   title: "Freestyle on the 8 Mile bus", caption: "One take. No edits.", category: "music", likes: 3800, comments: 290, shares: 170, createdAt: ago(200), duration: "1:30", art: { colors: ["#000000", "#5b3df5"], shape: "waves" } },
+    { id: "p25", creatorId: "c13", type: "image",   title: "Why Is the Sky? — cover",   caption: "My new picture book cover! Out in May.", category: "books", likes: 4400, comments: 330, shares: 220, createdAt: ago(16), art: { colors: ["#8e6e53", "#e0c3a0"], shape: "sun" } },
+    { id: "p26", creatorId: "c13", type: "writing", title: "Why Is the Sky? — page 1",  caption: "First page text. Illustrations coming.", category: "books", likes: 1500, comments: 80, shares: 45, createdAt: ago(210), excerpt: "Every morning, Elsa asked the same question. Every morning, Grandpa gave a different answer. Today he said, 'Because someone has to hold the clouds.'", art: { colors: ["#fdfbfb", "#ebedee"], shape: "stripes" } },
+    { id: "p27", creatorId: "c14", type: "image",   title: "Steel Bloom",               caption: "Public sculpture for a park in Berlin. 4 m tall.", category: "art", likes: 3700, comments: 160, shares: 95, createdAt: ago(18), art: { colors: ["#11998e", "#38ef7d"], shape: "rings" } },
+    { id: "p28", creatorId: "c14", type: "video",   title: "3D turntable: 'Heron'",     caption: "Digital sculpt, 12 hours.", category: "art", likes: 2200, comments: 70, shares: 50, createdAt: ago(220), duration: "0:20", art: { colors: ["#0f2027", "#38ef7d"], shape: "circles" } },
+    { id: "p29", creatorId: "c15", type: "video",   title: "Audition song: 'Open Road'", caption: "Belting practice. Be kind!", category: "music", likes: 4900, comments: 350, shares: 160, createdAt: ago(20), duration: "2:48", art: { colors: ["#fc466b", "#3f5efb"], shape: "sun" } },
+    { id: "p30", creatorId: "c15", type: "image",   title: "Opening night",             caption: "My first lead role. I cried. Twice.", category: "film", likes: 7600, comments: 410, shares: 140, createdAt: ago(230), art: { colors: ["#3f5efb", "#fc466b"], shape: "mountains" } },
+    { id: "p31", creatorId: "c16", type: "image",   title: "Shadow Market",             caption: "Waited 40 minutes for this light.", category: "photography", likes: 5100, comments: 220, shares: 130, createdAt: ago(22), art: { colors: ["#3a1c71", "#ffaf7b"], shape: "stripes" } },
+    { id: "p32", creatorId: "c16", type: "video",   title: "Cairo in 60 seconds",       caption: "Short city film for a travel brand.", category: "photography", likes: 4300, comments: 180, shares: 200, createdAt: ago(240), duration: "1:00", art: { colors: ["#d76d77", "#ffaf7b"], shape: "mountains" } },
+    { id: "p33", creatorId: "c17", type: "video",   title: "Adult beginners recital",   caption: "So proud of my Tuesday class!", category: "dance", likes: 8200, comments: 620, shares: 280, createdAt: ago(24), duration: "3:40", art: { colors: ["#ffafbd", "#ffc3a0"], shape: "circles" } },
+    { id: "p34", creatorId: "c17", type: "image",   title: "Pointe shoes, week 3",      caption: "They never last long.", category: "dance", likes: 3600, comments: 110, shares: 40, createdAt: ago(250), art: { colors: ["#ee9ca7", "#ffdde1"], shape: "blob" } },
+    { id: "p35", creatorId: "c18", type: "video",   title: "Loop: Rainy window cat",    caption: "12 frames, hand-drawn.", category: "comics", likes: 10200, comments: 500, shares: 700, createdAt: ago(26), duration: "0:06", art: { colors: ["#4776e6", "#8e54e9"], shape: "circles" } },
+    { id: "p36", creatorId: "c18", type: "image",   title: "Comic strip: Monday",       caption: "Every Monday, in four panels.", category: "comics", likes: 5800, comments: 260, shares: 330, createdAt: ago(260), art: { colors: ["#ffd200", "#4776e6"], shape: "grid" } },
+    { id: "p37", creatorId: "c19", type: "writing", title: "Inheritance",               caption: "Performed this at open mic last night.", category: "writing", likes: 2900, comments: 240, shares: 310, createdAt: ago(28), excerpt: "My mother gave me her laugh, / loud enough to wake a sleeping street. / My father gave me silence, / and I have spent my whole life / learning which one to use.", art: { colors: ["#fdfbfb", "#ebedee"], shape: "stripes" } },
+    { id: "p38", creatorId: "c19", type: "audio",   title: "Spoken word: 'Matatu Prayer'", caption: "Recorded with live street sound.", category: "writing", likes: 1700, comments: 90, shares: 120, createdAt: ago(270), duration: "2:15", art: { colors: ["#614385", "#516395"], shape: "waves" } },
+    { id: "p39", creatorId: "c20", type: "image",   title: "Chrome Lids look",          caption: "Editorial makeup for a zine shoot.", category: "fashion", likes: 6400, comments: 290, shares: 170, createdAt: ago(32), art: { colors: ["#f953c6", "#b91d73"], shape: "rings" } },
+    { id: "p40", creatorId: "c20", type: "video",   title: "Glow routine in 3 steps",   caption: "Simple, fast, works on camera.", category: "modeling", likes: 4800, comments: 210, shares: 260, createdAt: ago(280), duration: "1:20", art: { colors: ["#b91d73", "#f953c6"], shape: "sun" } }
+  ];
+
+  // kind: Job | Casting | Gig | Show | Modeling call
+  var opportunities = [
+    { id: "op1",  orgId: "o1", title: "Session vocalist for debut EP",      kind: "Gig",           category: "music",       location: "Los Angeles, CA", remote: false, pay: "$600 / day",            deadline: inDays(9),  description: "Two studio days. Soul / R&B style. Send a demo and your range." },
+    { id: "op2",  orgId: "o1", title: "Beat producer — label pack",         kind: "Job",           category: "music",       location: "Remote",          remote: true,  pay: "$300 per beat",         deadline: inDays(14), description: "We need 10 original beats for our new artists. Hip-hop and lo-fi." },
+    { id: "op3",  orgId: "o2", title: "Lead role casting: indie drama",     kind: "Casting",       category: "film",        location: "London, UK",      remote: false, pay: "£4,500 total",          deadline: inDays(6),  description: "Female lead, age 25–35. Self-tape first. Shooting in March." },
+    { id: "op4",  orgId: "o2", title: "Voice actors for animated ad",       kind: "Casting",       category: "film",        location: "Remote",          remote: true,  pay: "£250 per session",      deadline: inDays(11), description: "Warm, friendly voices. Home studio needed." },
+    { id: "op5",  orgId: "o3", title: "Open modeling call — new faces",     kind: "Modeling call", category: "modeling",    location: "New York, NY",    remote: false, pay: "Paid contracts",        deadline: inDays(4),  description: "No experience needed. All heights and sizes. Bring a friend." },
+    { id: "op6",  orgId: "o3", title: "Fashion week show models",           kind: "Show",          category: "fashion",     location: "New York, NY",    remote: false, pay: "$900 per show",         deadline: inDays(20), description: "Runway models for three shows in February." },
+    { id: "op7",  orgId: "o4", title: "Festival dance crew performances",   kind: "Show",          category: "dance",       location: "Miami, FL",       remote: false, pay: "$1,200 per crew",       deadline: inDays(18), description: "15-minute sets on the main stage. Crews of 4–10." },
+    { id: "op8",  orgId: "o4", title: "Live mural artists",                 kind: "Gig",           category: "art",         location: "Miami, FL",       remote: false, pay: "$2,000 + materials",    deadline: inDays(25), description: "Paint a 3 x 6 m wall live over two festival days." },
+    { id: "op9",  orgId: "o5", title: "Picture book illustrator",           kind: "Job",           category: "books",       location: "Remote",          remote: true,  pay: "$5,000 advance",        deadline: inDays(30), description: "32-page book for ages 4–7. Warm, playful style." },
+    { id: "op10", orgId: "o5", title: "Poetry anthology — submissions",     kind: "Gig",           category: "writing",     location: "Remote",          remote: true,  pay: "$150 per poem",         deadline: inDays(12), description: "Theme: 'Home'. Up to 3 poems. Free to submit." },
+    { id: "op11", orgId: "o6", title: "Junior 2D animator",                 kind: "Job",           category: "comics",      location: "Vancouver, CA",   remote: false, pay: "CA$58,000 / year",      deadline: inDays(16), description: "Full-time. Toon Boom or similar. Portfolio required." },
+    { id: "op12", orgId: "o7", title: "Musical theatre ensemble casting",   kind: "Casting",       category: "film",        location: "Madrid, ES",      remote: false, pay: "€2,100 / month",        deadline: inDays(8),  description: "Singers who move well. 3-month run. Spanish helpful." }
+  ];
+
+  var collabs = [
+    { id: "cb1",  creatorId: "c12", title: "Rapper needs a beat producer",          category: "music",       lookingFor: "Beat Producer",   location: "Remote",          createdAt: ago(3),   description: "I have 6 verses ready for an EP. Looking for dark, soulful beats. Split 50/50." },
+    { id: "cb2",  creatorId: "c4",  title: "Writer looking for a comic artist",     category: "comics",      lookingFor: "Comic Artist",    location: "Remote",          createdAt: ago(10),  description: "20-page sci-fi script is done. Need an artist for a pitch to publishers." },
+    { id: "cb3",  creatorId: "c10", title: "Director needs actors for short film",  category: "film",        lookingFor: "Actors",          location: "Mexico City, MX", createdAt: ago(20),  description: "Two roles, weekend shoot. Food and credit, small fee." },
+    { id: "cb4",  creatorId: "c6",  title: "Dancer wants a music video director",   category: "dance",       lookingFor: "Filmmaker",       location: "Miami, FL",       createdAt: ago(26),  description: "New choreography, need someone to shoot a one-take video." },
+    { id: "cb5",  creatorId: "c9",  title: "Photographer seeks models for portfolio", category: "photography", lookingFor: "Models",        location: "Mumbai, IN",      createdAt: ago(40),  description: "Trade shoot (TFP). You get all edited photos." },
+    { id: "cb6",  creatorId: "c1",  title: "Singer looking for a guitarist",        category: "music",       lookingFor: "Guitarist",       location: "Atlanta, GA",     createdAt: ago(55),  description: "Acoustic set for small venues. Weekly rehearsal." },
+    { id: "cb7",  creatorId: "c13", title: "Author needs a book cover designer",    category: "books",       lookingFor: "Designer",        location: "Remote",          createdAt: ago(70),  description: "Middle-grade novel. Fun, bright cover. Paid project." },
+    { id: "cb8",  creatorId: "c11", title: "Designer wants a stylist + makeup artist", category: "fashion",   lookingFor: "Stylist, MUA",    location: "Paris, FR",       createdAt: ago(90),  description: "Lookbook shoot in April. Help me make it shine." },
+    { id: "cb9",  creatorId: "c19", title: "Poet looking for a producer for an album", category: "writing",   lookingFor: "Music Producer",  location: "Remote",          createdAt: ago(110), description: "Spoken word over ambient music. 8 tracks." },
+    { id: "cb10", creatorId: "c18", title: "Animator needs a voice actor",          category: "more",        lookingFor: "Voice Actor",     location: "Remote",          createdAt: ago(130), description: "One-minute animated short. Two characters." }
+  ];
+
+  // Example comments that the prototype shows under any post.
+  var sampleComments = [
+    { creatorId: "c3",  text: "This is so good. The colors!" },
+    { creatorId: "c12", text: "Okay this one hits different." },
+    { creatorId: "c6",  text: "Saving this for later 🔥" },
+    { creatorId: "c19", text: "Beautiful work. Keep going." },
+    { creatorId: "c2",  text: "Would love to collab on something like this." },
+    { creatorId: "c9",  text: "How long did this take you?" }
+  ];
+
+  // withType: "creator" | "org"   from: "me" | "them"
+  var conversations = [
+    { id: "m1", withId: "c1",  withType: "creator", messages: [
+      { from: "them", text: "Hi Alex! I saw your collab reply. Do you play acoustic?", time: ago(5) },
+      { from: "me",   text: "Yes! Mostly fingerstyle. I loved 'Late Bus Home'.",     time: ago(4.8) },
+      { from: "them", text: "Thank you! Want to jam on Thursday?",                   time: ago(4.5) }
+    ]},
+    { id: "m2", withId: "o1",  withType: "org", messages: [
+      { from: "them", text: "Hello from Northlume Records. Thanks for applying.",     time: ago(26) },
+      { from: "them", text: "Can you send two more demos? Links are fine.",          time: ago(25.9) }
+    ]},
+    { id: "m3", withId: "c10", withType: "creator", messages: [
+      { from: "me",   text: "Hey Diego, can I score your next short?",               time: ago(50) },
+      { from: "them", text: "Maybe! Send me something moody.",                       time: ago(48) }
+    ]},
+    { id: "m4", withId: "c8",  withType: "creator", messages: [
+      { from: "them", text: "Your theme music idea for Orbit Diner was great.",      time: ago(80) }
+    ]},
+    { id: "m5", withId: "c19", withType: "creator", messages: [
+      { from: "them", text: "Open mic on Friday. You should play!",                  time: ago(120) },
+      { from: "me",   text: "I'll be there.",                                        time: ago(119) }
+    ]}
+  ];
+
+  // Everything is exposed on one object so store.js can read it.
+  window.RizeupData = {
+    categories: categories,
+    currentUser: currentUser,
+    creators: creators,
+    organizations: organizations,
+    posts: posts,
+    opportunities: opportunities,
+    collabs: collabs,
+    sampleComments: sampleComments,
+    conversations: conversations
+  };
+})();
+
+</script>
+  <script>
+/*
+ * Rizeup — STORE (data access layer)
+ * ---------------------------------------------------------------
+ * This is the ONLY file that reads js/data.js and that saves changes.
+ * Pages (js/views/*.js) call the functions below and never touch the
+ * data directly.
+ *
+ * Today:   data comes from window.RizeupData (example data), and
+ *          changes (likes, new posts, messages ...) are kept in
+ *          sessionStorage. They disappear when the browser tab closes.
+ *
+ * Later:   replace the inside of each function with a call to a real
+ *          server (for example fetch("/api/posts")). Keep the function
+ *          names the same, and the pages will keep working.
+ *          Tip: a real server is slow, so these functions will then
+ *          return Promises. Pages would use `await Rizeup.store.x()`.
+ */
+(function () {
+  "use strict";
+
+  var DB = window.RizeupData;
+  var SESSION_KEY = "rizeup.session.v1";
+
+  // ---------- Session state (things the user changed in this session) ----------
+  var emptyState = function () {
+    return {
+      likes: {},          // postId -> true
+      saves: {},          // postId -> true
+      shares: {},         // postId -> extra share count
+      comments: {},       // postId -> [{ creatorId, text, time }]
+      follows: DB.currentUser.following.slice(), // creator ids
+      newPosts: [],       // posts created by the user in this session
+      newCollabs: [],     // collab requests created in this session
+      interested: {},     // collabId -> true
+      applied: {},        // opportunityId -> true
+      reports: [],        // [{ type, id, reason, time }]
+      messages: {},       // conversationId -> [extra messages]
+      newConversations: [],
+      readConversations: {}
+    };
+  };
+
+  var state = load();
+
+  function load() {
+    try {
+      var raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) return Object.assign(emptyState(), JSON.parse(raw));
+    } catch (e) { /* sessionStorage can be blocked; that is fine */ }
+    return emptyState();
+  }
+  function save() {
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function now() { return new Date().toISOString(); }
+  function newId(prefix) { return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function byNewest(a, b) { return new Date(b.createdAt) - new Date(a.createdAt); }
+
+  // ---------- People ----------
+  function getCurrentUser() {
+    var me = DB.currentUser;
+    return Object.assign({}, me, { following: state.follows });
+  }
+  function getCreator(id) {
+    if (id === "me") return getCurrentUser();
+    return DB.creators.find(function (c) { return c.id === id; }) || null;
+  }
+  function getOrg(id) {
+    return DB.organizations.find(function (o) { return o.id === id; }) || null;
+  }
+  function listCreators(opts) {
+    opts = opts || {};
+    var list = DB.creators.slice();
+    if (opts.category) list = list.filter(function (c) { return c.category === opts.category || hasPostIn(c.id, opts.category); });
+    if (opts.query) {
+      var q = opts.query.toLowerCase();
+      list = list.filter(function (c) {
+        return (c.name + " " + c.handle + " " + c.roles.join(" ") + " " + c.location).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    // "Trending" = most followers in this example. A real app would use recent growth.
+    list.sort(function (a, b) { return getFollowerCount(b.id) - getFollowerCount(a.id); });
+    return opts.limit ? list.slice(0, opts.limit) : list;
+  }
+  function hasPostIn(creatorId, category) {
+    return DB.posts.some(function (p) { return p.creatorId === creatorId && p.category === category; });
+  }
+
+  // ---------- Following ----------
+  function isFollowing(creatorId) { return state.follows.indexOf(creatorId) !== -1; }
+  function toggleFollow(creatorId) {
+    if (isFollowing(creatorId)) state.follows = state.follows.filter(function (id) { return id !== creatorId; });
+    else state.follows.push(creatorId);
+    save();
+    return isFollowing(creatorId);
+  }
+  function getFollowerCount(creatorId) {
+    var c = getCreator(creatorId);
+    if (!c) return 0;
+    var base = c.followers || 0;
+    var startedFollowing = DB.currentUser.following.indexOf(creatorId) !== -1;
+    // Adjust the count when the user follows / unfollows in this session.
+    if (isFollowing(creatorId) && !startedFollowing) base += 1;
+    if (!isFollowing(creatorId) && startedFollowing) base -= 1;
+    return base;
+  }
+
+  // ---------- Categories ----------
+  function getCategories() { return DB.categories.slice(); }
+  function getCategory(id) { return DB.categories.find(function (c) { return c.id === id; }) || null; }
+
+  // ---------- Posts ----------
+  function allPosts() { return state.newPosts.concat(DB.posts); }
+  function getPost(id) { return allPosts().find(function (p) { return p.id === id; }) || null; }
+
+  /** tab: "foryou" | "following" */
+  function getFeed(tab) {
+    var list = allPosts();
+    if (tab === "following") {
+      list = list.filter(function (p) { return p.creatorId === "me" || isFollowing(p.creatorId); });
+      return list.sort(byNewest);
+    }
+    // "For You": mix of new and popular. Simple score for the prototype.
+    var hour = 3600 * 1000;
+    return list.slice().sort(function (a, b) {
+      var score = function (p) {
+        if (p.creatorId === "me") return Infinity; // your new posts first
+        var ageH = (Date.now() - new Date(p.createdAt)) / hour;
+        return Math.log10(p.likes + 10) * 10 - ageH * 0.15;
+      };
+      return score(b) - score(a);
+    });
+  }
+  function getPostsByCreator(creatorId) {
+    return allPosts().filter(function (p) { return p.creatorId === creatorId; }).sort(byNewest);
+  }
+  function getPostsByCategory(category) {
+    return allPosts().filter(function (p) { return p.category === category; })
+      .sort(function (a, b) { return b.likes - a.likes; });
+  }
+
+  /** Make a new post. In a later phase this uploads a file and saves to the database. */
+  function createPost(input) {
+    var post = {
+      id: newId("p"),
+      creatorId: "me",
+      type: input.type,
+      title: input.title,
+      caption: input.caption,
+      category: input.category,
+      likes: 0, comments: 0, shares: 0,
+      createdAt: now(),
+      duration: input.type === "video" ? "0:30" : input.type === "audio" ? "1:00" : undefined,
+      excerpt: input.type === "writing" ? (input.excerpt || input.caption) : undefined,
+      art: { colors: input.colors || DB.currentUser.colors, shape: input.shape || "circles" }
+    };
+    state.newPosts.unshift(post);
+    save();
+    return post;
+  }
+
+  function isLiked(postId) { return !!state.likes[postId]; }
+  function isSaved(postId) { return !!state.saves[postId]; }
+  function getLikeCount(post) { return post.likes + (isLiked(post.id) ? 1 : 0); }
+  function getShareCount(post) { return post.shares + (state.shares[post.id] || 0); }
+  function toggleLike(postId) {
+    if (state.likes[postId]) delete state.likes[postId]; else state.likes[postId] = true;
+    save();
+    return isLiked(postId);
+  }
+  function toggleSave(postId) {
+    if (state.saves[postId]) delete state.saves[postId]; else state.saves[postId] = true;
+    save();
+    return isSaved(postId);
+  }
+  function getSavedPosts() { return allPosts().filter(function (p) { return isSaved(p.id); }); }
+  function sharePost(postId) {
+    state.shares[postId] = (state.shares[postId] || 0) + 1;
+    save();
+  }
+
+  // ---------- Comments ----------
+  function getComments(post) {
+    // Example comments: pick 3 from the sample list, based on the post id.
+    var n = 0;
+    for (var i = 0; i < post.id.length; i++) n += post.id.charCodeAt(i);
+    var samples = post.creatorId === "me" ? [] : [0, 1, 2].map(function (k) {
+      var s = DB.sampleComments[(n + k * 2) % DB.sampleComments.length];
+      return { creatorId: s.creatorId, text: s.text, time: post.createdAt };
+    }).filter(function (c) { return c.creatorId !== post.creatorId; });
+    return samples.concat(state.comments[post.id] || []);
+  }
+  function getCommentCount(post) { return post.comments + (state.comments[post.id] || []).length; }
+  function addComment(postId, text) {
+    var c = { creatorId: "me", text: text, time: now() };
+    (state.comments[postId] = state.comments[postId] || []).push(c);
+    save();
+    return c;
+  }
+
+  // ---------- Opportunities (verified posters only) ----------
+  function listOpportunities(opts) {
+    opts = opts || {};
+    return DB.opportunities.filter(function (o) {
+      var org = getOrg(o.orgId);
+      if (!org || !org.verified) return false;          // safety rule: verified only
+      if (opts.category && o.category !== opts.category) return false;
+      if (opts.location === "remote" && !o.remote) return false;
+      if (opts.location && opts.location !== "remote" && o.location !== opts.location) return false;
+      if (opts.kind && o.kind !== opts.kind) return false;
+      return true;
+    }).sort(function (a, b) { return new Date(a.deadline) - new Date(b.deadline); });
+  }
+  function getOpportunityLocations() {
+    var set = {};
+    DB.opportunities.forEach(function (o) { if (!o.remote) set[o.location] = true; });
+    return Object.keys(set).sort();
+  }
+  function getOpportunityKinds() {
+    var set = {};
+    DB.opportunities.forEach(function (o) { set[o.kind] = true; });
+    return Object.keys(set);
+  }
+  function applyToOpportunity(id) { state.applied[id] = true; save(); }
+  function hasApplied(id) { return !!state.applied[id]; }
+
+  // ---------- Collab board (anyone can post) ----------
+  function listCollabs(opts) {
+    opts = opts || {};
+    return state.newCollabs.concat(DB.collabs)
+      .filter(function (c) { return !opts.category || c.category === opts.category; })
+      .sort(byNewest);
+  }
+  function createCollab(input) {
+    var c = {
+      id: newId("cb"), creatorId: "me", title: input.title, description: input.description,
+      category: input.category, lookingFor: input.lookingFor, location: input.location || "Remote", createdAt: now()
+    };
+    state.newCollabs.unshift(c);
+    save();
+    return c;
+  }
+  function toggleInterested(id) {
+    if (state.interested[id]) delete state.interested[id]; else state.interested[id] = true;
+    save();
+    return !!state.interested[id];
+  }
+  function isInterested(id) { return !!state.interested[id]; }
+
+  // ---------- Messages ----------
+  function allConversations() { return state.newConversations.concat(DB.conversations); }
+  function getConversation(id) {
+    var c = allConversations().find(function (x) { return x.id === id; });
+    if (!c) return null;
+    return Object.assign({}, c, { messages: c.messages.concat(state.messages[id] || []) });
+  }
+  function listConversations() {
+    return allConversations().map(function (c) { return getConversation(c.id); })
+      .sort(function (a, b) {
+        var last = function (c) { return c.messages.length ? new Date(c.messages[c.messages.length - 1].time) : 0; };
+        return last(b) - last(a);
+      });
+  }
+  function isUnread(conv) {
+    var last = conv.messages[conv.messages.length - 1];
+    return !!last && last.from === "them" && !state.readConversations[conv.id];
+  }
+  function markRead(id) { state.readConversations[id] = true; save(); }
+  function getUnreadCount() { return listConversations().filter(isUnread).length; }
+  function sendMessage(convId, text) {
+    var m = { from: "me", text: text, time: now() };
+    (state.messages[convId] = state.messages[convId] || []).push(m);
+    save();
+    return m;
+  }
+  /** Add a fake reply so the chat feels alive. A real app gets this from the server. */
+  function addAutoReply(convId) {
+    var replies = ["Sounds great!", "Let me check and get back to you.", "Love that idea 🙌", "Can you send a link?", "Thanks for reaching out!"];
+    var m = { from: "them", text: replies[Math.floor(Math.random() * replies.length)], time: now() };
+    (state.messages[convId] = state.messages[convId] || []).push(m);
+    state.readConversations[convId] = true;
+    save();
+    return m;
+  }
+  /** Find or start a conversation with a creator or organization. */
+  function startConversation(withId, withType) {
+    var existing = allConversations().find(function (c) { return c.withId === withId; });
+    if (existing) return existing.id;
+    var c = { id: newId("m"), withId: withId, withType: withType, messages: [] };
+    state.newConversations.unshift(c);
+    save();
+    return c.id;
+  }
+
+  // ---------- Safety: reports ----------
+  /** type: "post" | "opportunity" | "collab" | "message" | "profile" */
+  function report(type, id, reason, details) {
+    state.reports.push({ type: type, id: id, reason: reason, details: details || "", time: now() });
+    save();
+  }
+  function isReported(type, id) {
+    return state.reports.some(function (r) { return r.type === type && r.id === id; });
+  }
+
+  // ---------- Reset (handy while testing the prototype) ----------
+  function resetSession() {
+    state = emptyState();
+    save();
+  }
+
+  window.Rizeup = window.Rizeup || {};
+  window.Rizeup.store = {
+    getCurrentUser: getCurrentUser, getCreator: getCreator, getOrg: getOrg, listCreators: listCreators,
+    isFollowing: isFollowing, toggleFollow: toggleFollow, getFollowerCount: getFollowerCount,
+    getCategories: getCategories, getCategory: getCategory,
+    getPost: getPost, getFeed: getFeed, getPostsByCreator: getPostsByCreator, getPostsByCategory: getPostsByCategory,
+    createPost: createPost, isLiked: isLiked, isSaved: isSaved, getLikeCount: getLikeCount, getShareCount: getShareCount,
+    toggleLike: toggleLike, toggleSave: toggleSave, getSavedPosts: getSavedPosts, sharePost: sharePost,
+    getComments: getComments, getCommentCount: getCommentCount, addComment: addComment,
+    listOpportunities: listOpportunities, getOpportunityLocations: getOpportunityLocations, getOpportunityKinds: getOpportunityKinds,
+    applyToOpportunity: applyToOpportunity, hasApplied: hasApplied,
+    listCollabs: listCollabs, createCollab: createCollab, toggleInterested: toggleInterested, isInterested: isInterested,
+    listConversations: listConversations, getConversation: getConversation, sendMessage: sendMessage,
+    addAutoReply: addAutoReply, startConversation: startConversation, isUnread: isUnread, markRead: markRead, getUnreadCount: getUnreadCount,
+    report: report, isReported: isReported, resetSession: resetSession
+  };
+})();
+
+</script>
+  <script>
+/*
+ * Rizeup — UI HELPERS
+ * Small tools that every page uses: icons, avatars, generated artwork,
+ * number/time formats, toast messages and pop-up dialogs.
+ * No outside libraries. No image files: all pictures are drawn with SVG.
+ */
+(function () {
+  "use strict";
+
+  // ---------- Text safety ----------
+  // Always escape user text before putting it in HTML (prevents broken pages / script injection).
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  // ---------- Formats ----------
+  function formatCount(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K";
+    return String(n);
+  }
+  function timeAgo(iso) {
+    var s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+    if (s < 60) return "now";
+    if (s < 3600) return Math.floor(s / 60) + "m";
+    if (s < 86400) return Math.floor(s / 3600) + "h";
+    if (s < 86400 * 7) return Math.floor(s / 86400) + "d";
+    return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  function daysLeft(iso) {
+    var d = Math.ceil((new Date(iso) - Date.now()) / 86400000);
+    if (d <= 0) return "Closes today";
+    if (d === 1) return "1 day left";
+    return d + " days left";
+  }
+  function formatDate(iso) {
+    return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  }
+  function clockTime(iso) {
+    return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+
+  // ---------- Icons (inline SVG, stroke style) ----------
+  var P = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+    explore: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4.1 1.6 4.6 4"/>',
+    message: '<path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/>',
+    heart: '<path d="M12 20.5s-7.5-4.6-9.3-9.3C1.4 7.9 3.6 4.5 7 4.5c2.1 0 3.5 1.1 5 3 1.5-1.9 2.9-3 5-3 3.4 0 5.6 3.4 4.3 6.7-1.8 4.7-9.3 9.3-9.3 9.3z"/>',
+    comment: '<path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>',
+    share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/>',
+    bookmark: '<path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+    more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    flag: '<path d="M4 21V4M4 4h12l-2 4 2 4H4"/>',
+    play: '<path d="M7 4.5v15l13-7.5z"/>',
+    pause: '<path d="M7 4h4v16H7zM13 4h4v16h-4z"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/>',
+    calendar: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    back: '<path d="M15 18l-6-6 6-6"/>',
+    send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5L5 21"/>',
+    video: '<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/>',
+    sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>'
+  };
+  function icon(name, cls) {
+    return '<svg class="icon ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || "") + "</svg>";
+  }
+  // Filled check badge for verified accounts.
+  function verifiedBadge(label) {
+    return '<span class="verified" title="Verified account">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8l2.6 1.9 3.2-.2 1 3 2.7 1.8-1 3 1 3-2.7 1.8-1 3-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3-2.7-1.8 1-3-1-3 2.7-1.8 1-3 3.2.2z"/><path d="m8 12.3 2.6 2.6L16.2 9.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      (label ? "<span>" + esc(label) + "</span>" : "") + "</span>";
+  }
+
+  // ---------- Avatars (initials on a gradient) ----------
+  function initials(name) {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase();
+  }
+  /** person: a creator or organization. size: "xs" | "sm" | "md" | "lg" | "xl" */
+  function avatar(person, size, isOrg) {
+    var c = person.colors || ["#999", "#666"];
+    return '<span class="avatar avatar-' + (size || "md") + (isOrg ? " avatar-org" : "") + '" style="background:linear-gradient(135deg,' + c[0] + "," + c[1] + ')" aria-hidden="true">' +
+      esc(initials(person.name)) + "</span>";
+  }
+
+  // ---------- Generated artwork ----------
+  // A tiny "random" number maker that always gives the same numbers for the same seed,
+  // so each post always gets the same picture.
+  function seeded(seedStr) {
+    var h = 1779033703 ^ seedStr.length;
+    for (var i = 0; i < seedStr.length; i++) {
+      h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+      h = (h << 13) | (h >>> 19);
+    }
+    return function () {
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+  }
+
+  /** Returns an SVG picture made only with code (gradient + simple shapes). */
+  function art(seed, colors, shape) {
+    var r = seeded(seed);
+    var id = "g" + seed.replace(/[^a-z0-9]/gi, "") + Math.floor(r() * 1e6);
+    var c0 = colors[0], c1 = colors[1];
+    var W = 400, H = 400, s = "";
+    var white = function (o) { return 'fill="#fff" fill-opacity="' + o.toFixed(2) + '"'; };
+    var i;
+    switch (shape) {
+      case "circles":
+        for (i = 0; i < 9; i++) s += '<circle cx="' + (r() * W) + '" cy="' + (r() * H) + '" r="' + (20 + r() * 90) + '" ' + white(0.08 + r() * 0.25) + "/>";
+        break;
+      case "waves":
+        for (i = 0; i < 6; i++) {
+          var y = 120 + i * 45, a = 20 + r() * 40;
+          s += '<path d="M0 ' + y + " C 100 " + (y - a) + ", 200 " + (y + a) + ", 300 " + y + " S 400 " + (y - a) + ", 400 " + y + ' V400 H0 Z" ' + white(0.08 + i * 0.03) + "/>";
+        }
+        break;
+      case "grid":
+        for (var gx = 0; gx < 6; gx++) for (var gy = 0; gy < 6; gy++)
+          s += '<rect x="' + (14 + gx * 64) + '" y="' + (14 + gy * 64) + '" width="52" height="52" rx="' + (r() > 0.5 ? 26 : 10) + '" ' + white(0.05 + r() * 0.35) + "/>";
+        break;
+      case "sun":
+        s += '<circle cx="200" cy="' + (150 + r() * 40) + '" r="' + (90 + r() * 30) + '" ' + white(0.85) + "/>";
+        for (i = 0; i < 7; i++) s += '<rect x="0" y="' + (250 + i * 22) + '" width="400" height="' + (6 + i * 1.5) + '" fill="' + c0 + '" fill-opacity="0.55"/>';
+        break;
+      case "blob":
+        for (i = 0; i < 3; i++) {
+          var cx = 80 + r() * 240, cy = 80 + r() * 240, rr = 70 + r() * 70, pts = [];
+          for (var k = 0; k < 6; k++) {
+            var ang = (k / 6) * Math.PI * 2, rad = rr * (0.7 + r() * 0.5);
+            pts.push([cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad]);
+          }
+          var d = "M" + pts[0].join(" ");
+          for (k = 0; k < 6; k++) {
+            var p1 = pts[(k + 1) % 6], mid = [(pts[k][0] + p1[0]) / 2, (pts[k][1] + p1[1]) / 2];
+            d += " Q" + pts[k].join(" ") + " " + mid.join(" ");
+          }
+          s += '<path d="' + d + 'Z" ' + white(0.15 + r() * 0.25) + "/>";
+        }
+        break;
+      case "stripes":
+        for (i = -8; i < 12; i++) s += '<rect x="' + (i * 44) + '" y="-100" width="18" height="700" transform="rotate(30 200 200)" ' + white(0.06 + r() * 0.12) + "/>";
+        break;
+      case "mountains":
+        for (i = 0; i < 4; i++) {
+          var base = 220 + i * 45, path = "M0 400 L0 " + base;
+          for (var x = 0; x <= 400; x += 50) path += " L" + x + " " + (base - r() * (110 - i * 20));
+          s += '<path d="' + path + ' L400 400 Z" fill="#000" fill-opacity="' + (0.1 + i * 0.1) + '"/>';
+        }
+        s += '<circle cx="' + (80 + r() * 240) + '" cy="90" r="34" ' + white(0.8) + "/>";
+        break;
+      case "rings":
+      default:
+        var rx = 120 + r() * 160, ry = 120 + r() * 160;
+        for (i = 1; i < 10; i++) s += '<circle cx="' + rx + '" cy="' + ry + '" r="' + i * 28 + '" fill="none" stroke="#fff" stroke-opacity="' + (0.35 - i * 0.03) + '" stroke-width="' + (2 + r() * 6) + '"/>';
+        break;
+    }
+    return '<svg class="art" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c0 + '"/><stop offset="1" stop-color="' + c1 + '"/></linearGradient></defs>' +
+      '<rect width="400" height="400" fill="url(#' + id + ')"/>' + s + "</svg>";
+  }
+
+  // ---------- Toast (small message at the bottom) ----------
+  var toastTimer;
+  function toast(text) {
+    var el = document.getElementById("toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+  }
+
+  // ---------- Modal (pop-up dialog) ----------
+  var lastFocus = null;
+  function openModal(html, opts) {
+    opts = opts || {};
+    var root = document.getElementById("modal-root");
+    lastFocus = document.activeElement;
+    root.innerHTML =
+      '<div class="modal-backdrop" data-action="close-modal"></div>' +
+      '<div class="modal ' + (opts.wide ? "modal-wide" : "") + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label || "Dialog") + '">' +
+      '<button class="icon-btn modal-close" data-action="close-modal" aria-label="Close">' + icon("x") + "</button>" +
+      html + "</div>";
+    root.classList.add("open");
+    document.body.classList.add("no-scroll");
+    var focusable = root.querySelector("input, textarea, select, button:not(.modal-close)");
+    if (focusable) setTimeout(function () { focusable.focus(); }, 30);
+    return root.querySelector(".modal");
+  }
+  function closeModal() {
+    var root = document.getElementById("modal-root");
+    root.classList.remove("open");
+    root.innerHTML = "";
+    document.body.classList.remove("no-scroll");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.getElementById("modal-root").classList.contains("open")) closeModal();
+  });
+
+  window.Rizeup = window.Rizeup || {};
+  window.Rizeup.ui = {
+    esc: esc, formatCount: formatCount, timeAgo: timeAgo, daysLeft: daysLeft, formatDate: formatDate, clockTime: clockTime,
+    icon: icon, verifiedBadge: verifiedBadge, avatar: avatar, initials: initials, art: art,
+    toast: toast, openModal: openModal, closeModal: closeModal
+  };
+})();
+
+</script>
+  <script>
+/*
+ * Rizeup — SHARED COMPONENTS
+ * Pieces that appear on many pages: post cards, opportunity cards,
+ * collab cards, creator cards, and the Report / Comments dialogs.
+ *
+ * Each component is a function that returns an HTML string.
+ * Clicks are handled with data-action="..." attributes. The handlers
+ * live in Rizeup.actions (bottom of this file) and app.js sends each
+ * click to the right handler.
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store;
+  var U = window.Rizeup.ui;
+  var esc = U.esc, icon = U.icon;
+
+  var TYPE_LABEL = { image: "Image", video: "Video", audio: "Audio", writing: "Writing" };
+
+  function authorOf(post) { return S.getCreator(post.creatorId); }
+  function rolesText(person) { return (person.roles || []).join(" • "); }
+  function categoryLabel(id) { var c = S.getCategory(id); return c ? c.label : id; }
+
+  function durationSeconds(d) {
+    if (!d) return 8;
+    var parts = d.split(":").map(Number);
+    return parts[0] * 60 + (parts[1] || 0);
+  }
+
+  // ---------- Media (the work itself) ----------
+  function media(post, compact) {
+    var a = U.art(post.id, post.art.colors, post.art.shape);
+    var label = esc(TYPE_LABEL[post.type] + ": " + post.title);
+    if (post.type === "writing") {
+      return '<div class="media media-writing" role="img" aria-label="' + label + '">' +
+        '<div class="paper"><div class="paper-kicker">' + icon("pen") + " " + esc(categoryLabel(post.category)) + "</div>" +
+        '<h3 class="paper-title">' + esc(post.title) + "</h3>" +
+        (compact ? "" : '<p class="paper-text">' + esc(post.excerpt || "") + "</p>") + "</div></div>";
+    }
+    if (post.type === "image") {
+      return '<div class="media media-image" role="img" aria-label="' + label + '">' + a + "</div>";
+    }
+    // Video and audio: a cover with a play button. Playback is simulated.
+    var secs = Math.min(durationSeconds(post.duration), 30);
+    var wave = "";
+    if (post.type === "audio") {
+      var r = 0;
+      for (var i = 0; i < 40; i++) {
+        r = (Math.sin(i * 1.7 + post.id.length) + Math.sin(i * 0.53)) * 0.5;
+        wave += '<span style="height:' + Math.round(25 + Math.abs(r) * 70) + '%"></span>';
+      }
+    }
+    return '<div class="media media-' + post.type + '" style="--play-secs:' + secs + 's">' + a +
+      (post.type === "audio" ? '<div class="wave" aria-hidden="true">' + wave + "</div>" : "") +
+      '<button class="play-btn" data-action="play" aria-label="Play ' + label + '">' + icon("play", "i-play") + icon("pause", "i-pause") + "</button>" +
+      '<span class="media-badge">' + icon(post.type === "video" ? "video" : "music") + " " + esc(post.duration || "") + "</span>" +
+      '<div class="progress"><span></span></div>' +
+      (compact ? "" : '<span class="demo-note">Demo playback — no real ' + post.type + " in this prototype</span>") +
+      "</div>";
+  }
+
+  // Small square used in grids (profile, explore).
+  function tile(post) {
+    var badge = post.type === "image" ? "" : '<span class="tile-type">' + icon(post.type === "video" ? "video" : post.type === "audio" ? "music" : "pen") + "</span>";
+    return '<button class="tile" data-action="open-post" data-id="' + post.id + '" aria-label="Open ' + esc(post.title) + '">' +
+      (post.type === "writing"
+        ? '<div class="tile-writing"><span>' + esc(post.title) + "</span></div>"
+        : U.art(post.id, post.art.colors, post.art.shape)) +
+      badge + '<span class="tile-hover">' + icon("heart") + " " + U.formatCount(S.getLikeCount(post)) + "</span></button>";
+  }
+
+  // ---------- "More" menu with Report ----------
+  function moreMenu(type, id, extra) {
+    return '<div class="menu-wrap">' +
+      '<button class="icon-btn" data-action="toggle-menu" aria-haspopup="true" aria-label="More options">' + icon("more") + "</button>" +
+      '<div class="menu" role="menu" hidden>' + (extra || "") +
+      '<button role="menuitem" class="menu-danger" data-action="report" data-type="' + type + '" data-id="' + id + '">' + icon("flag") + " Report</button>" +
+      "</div></div>";
+  }
+
+  // ---------- Post card ----------
+  function postCard(post) {
+    var a = authorOf(post);
+    if (!a) return "";
+    var liked = S.isLiked(post.id), saved = S.isSaved(post.id);
+    var isMe = post.creatorId === "me";
+    var follow = isMe ? "" :
+      '<button class="btn btn-sm ' + (S.isFollowing(a.id) ? "btn-ghost" : "btn-soft") + '" data-action="follow" data-id="' + a.id + '" data-follow="' + a.id + '" data-off="btn-soft">' + (S.isFollowing(a.id) ? "Following" : "Follow") + "</button>";
+    return '<article class="card post" data-post="' + post.id + '">' +
+      '<header class="post-head">' +
+      '<a href="#/profile/' + a.id + '" class="post-author">' + U.avatar(a, "md") +
+      '<span class="who"><strong>' + esc(a.name) + (isMe ? ' <span class="you-tag">You</span>' : "") + "</strong>" +
+      '<span class="muted small">' + esc(rolesText(a)) + " · " + U.timeAgo(post.createdAt) + "</span></span></a>" +
+      '<div class="post-head-actions">' + follow +
+      moreMenu("post", post.id, '<button role="menuitem" data-action="share" data-id="' + post.id + '">' + icon("link") + " Copy link</button>") +
+      "</div></header>" +
+      media(post) +
+      '<div class="post-actions">' +
+      '<button class="act like ' + (liked ? "on" : "") + '" data-action="like" data-id="' + post.id + '" aria-pressed="' + liked + '" aria-label="Like">' + icon("heart") + '<span class="count">' + U.formatCount(S.getLikeCount(post)) + "</span></button>" +
+      '<button class="act" data-action="comments" data-id="' + post.id + '" aria-label="Comments">' + icon("comment") + '<span class="count" data-comment-count="' + post.id + '">' + U.formatCount(S.getCommentCount(post)) + "</span></button>" +
+      '<button class="act" data-action="share" data-id="' + post.id + '" aria-label="Share">' + icon("share") + '<span class="count" data-share-count="' + post.id + '">' + U.formatCount(S.getShareCount(post)) + "</span></button>" +
+      '<span class="spacer"></span>' +
+      '<button class="act save ' + (saved ? "on" : "") + '" data-action="save" data-id="' + post.id + '" aria-pressed="' + saved + '" aria-label="Save">' + icon("bookmark") + "</button>" +
+      "</div>" +
+      '<div class="post-body"><h3 class="post-title">' + esc(post.title) + "</h3>" +
+      "<p>" + esc(post.caption) + "</p>" +
+      '<a class="chip chip-sm" href="#/explore/' + post.category + '">' + esc(categoryLabel(post.category)) + "</a></div>" +
+      "</article>";
+  }
+
+  // ---------- Creator card (Explore / suggestions) ----------
+  function creatorCard(c) {
+    var f = S.isFollowing(c.id);
+    return '<div class="card creator-card">' +
+      '<a href="#/profile/' + c.id + '" class="creator-card-link">' + U.avatar(c, "lg") +
+      "<strong>" + esc(c.name) + "</strong>" +
+      '<span class="muted small">' + esc(rolesText(c)) + "</span>" +
+      '<span class="muted small">' + U.formatCount(S.getFollowerCount(c.id)) + " followers</span></a>" +
+      (c.openToWork ? '<span class="badge badge-open">Open to work</span>' : '<span class="badge badge-empty"></span>') +
+      '<button class="btn btn-sm ' + (f ? "btn-ghost" : "btn-primary") + '" data-action="follow" data-id="' + c.id + '" data-follow="' + c.id + '">' + (f ? "Following" : "Follow") + "</button>" +
+      "</div>";
+  }
+
+  // Small row (sidebar suggestions)
+  function creatorRow(c) {
+    var f = S.isFollowing(c.id);
+    return '<div class="creator-row"><a href="#/profile/' + c.id + '" class="creator-row-link">' + U.avatar(c, "sm") +
+      '<span class="who"><strong>' + esc(c.name) + '</strong><span class="muted small">' + esc(rolesText(c)) + "</span></span></a>" +
+      '<button class="link-btn" data-action="follow" data-id="' + c.id + '" data-follow="' + c.id + '">' + (f ? "Following" : "Follow") + "</button></div>";
+  }
+
+  // ---------- Opportunity card ----------
+  function opportunityCard(o) {
+    var org = S.getOrg(o.orgId);
+    var applied = S.hasApplied(o.id);
+    return '<article class="card opp">' +
+      '<header class="opp-head">' + U.avatar(org, "md", true) +
+      '<div class="who"><strong>' + esc(org.name) + "</strong> " + U.verifiedBadge("Verified") +
+      '<span class="muted small">' + esc(org.kind) + " · " + esc(org.location) + "</span></div>" +
+      moreMenu("opportunity", o.id) + "</header>" +
+      '<div class="opp-tags"><span class="chip chip-sm chip-accent">' + esc(o.kind) + '</span><span class="chip chip-sm">' + esc(categoryLabel(o.category)) + "</span></div>" +
+      '<h3 class="opp-title">' + esc(o.title) + "</h3>" +
+      '<p class="muted">' + esc(o.description) + "</p>" +
+      '<ul class="facts">' +
+      "<li>" + icon("pin") + "<span>" + esc(o.location) + "</span></li>" +
+      "<li>" + icon("cash") + "<span>" + esc(o.pay) + "</span></li>" +
+      "<li>" + icon("calendar") + "<span>Apply by " + U.formatDate(o.deadline) + ' <em class="deadline">(' + U.daysLeft(o.deadline) + ")</em></span></li>" +
+      "</ul>" +
+      '<div class="opp-actions">' +
+      '<button class="btn ' + (applied ? "btn-ghost" : "btn-primary") + '" data-action="apply" data-id="' + o.id + '"' + (applied ? " disabled" : "") + ">" + (applied ? "Applied ✓" : "Apply") + "</button>" +
+      '<button class="btn btn-ghost" data-action="message" data-id="' + org.id + '" data-type="org">' + icon("message") + " Message</button>" +
+      "</div></article>";
+  }
+
+  // ---------- Collab card ----------
+  function collabCard(c) {
+    var a = S.getCreator(c.creatorId);
+    var on = S.isInterested(c.id);
+    var isMe = c.creatorId === "me";
+    return '<article class="card collab">' +
+      '<header class="post-head"><a href="#/profile/' + a.id + '" class="post-author">' + U.avatar(a, "sm") +
+      '<span class="who"><strong>' + esc(a.name) + (isMe ? ' <span class="you-tag">You</span>' : "") + '</strong><span class="muted small">' + esc(rolesText(a)) + " · " + U.timeAgo(c.createdAt) + "</span></span></a>" +
+      moreMenu("collab", c.id) + "</header>" +
+      '<h3 class="collab-title">' + esc(c.title) + "</h3>" +
+      '<p class="muted">' + esc(c.description) + "</p>" +
+      '<div class="opp-tags"><span class="chip chip-sm">' + esc(categoryLabel(c.category)) + '</span><span class="chip chip-sm chip-accent">Looking for: ' + esc(c.lookingFor) + '</span><span class="chip chip-sm">' + icon("pin") + esc(c.location) + "</span></div>" +
+      (isMe ? '<p class="muted small">This is your request. Replies will show in Messages.</p>' :
+        '<div class="opp-actions"><button class="btn ' + (on ? "btn-ghost" : "btn-primary") + '" data-action="interested" data-id="' + c.id + '">' + (on ? "Interested ✓" : "I'm interested") + "</button>" +
+        '<button class="btn btn-ghost" data-action="message" data-id="' + a.id + '" data-type="creator">' + icon("message") + " Message</button></div>") +
+      "</article>";
+  }
+
+  // ---------- Dialogs ----------
+  var REPORT_REASONS = [
+    "Spam or scam",
+    "Asks for money to apply",
+    "Fake account or impersonation",
+    "Harassment or hate",
+    "Nudity or sexual content",
+    "Stolen work (copyright)",
+    "Unsafe meeting or suspicious offer",
+    "Something else"
+  ];
+  function openReport(type, id) {
+    if (S.isReported(type, id)) { U.toast("You already reported this. Thank you."); return; }
+    var nice = { post: "post", opportunity: "opportunity", collab: "collab request", message: "conversation", profile: "profile" }[type] || "item";
+    U.openModal(
+      '<form class="report-form" data-form="report" data-type="' + type + '" data-id="' + id + '">' +
+      '<div class="dialog-icon danger">' + icon("flag") + "</div>" +
+      "<h2>Report this " + nice + "</h2>" +
+      '<p class="muted">Your report is private. The person will not know who reported them.</p>' +
+      '<fieldset class="reasons"><legend class="sr-only">Reason</legend>' +
+      REPORT_REASONS.map(function (r, i) {
+        return '<label class="radio"><input type="radio" name="reason" value="' + esc(r) + '"' + (i === 0 ? " required" : "") + "><span>" + esc(r) + "</span></label>";
+      }).join("") + "</fieldset>" +
+      '<label class="field"><span>More details (optional)</span><textarea name="details" rows="2" maxlength="500" placeholder="Tell us what happened"></textarea></label>' +
+      '<div class="dialog-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button class="btn btn-danger" type="submit">Send report</button></div>' +
+      "</form>", { label: "Report" });
+  }
+
+  function commentHTML(c) {
+    var a = S.getCreator(c.creatorId);
+    return '<li class="comment">' + U.avatar(a, "sm") + '<div><strong>' + esc(a.name) + '</strong> <span class="muted small">' + U.timeAgo(c.time) + "</span><p>" + esc(c.text) + "</p></div></li>";
+  }
+  function openComments(postId) {
+    var post = S.getPost(postId);
+    var list = S.getComments(post);
+    U.openModal(
+      "<h2>Comments</h2>" +
+      '<p class="muted small">' + esc(post.title) + " · " + U.formatCount(S.getCommentCount(post)) + " comments (showing examples)</p>" +
+      '<ul class="comments" id="comment-list">' + (list.length ? list.map(commentHTML).join("") : '<li class="muted">No comments yet. Be the first.</li>') + "</ul>" +
+      '<form class="comment-form" data-form="comment" data-id="' + post.id + '">' + U.avatar(S.getCurrentUser(), "sm") +
+      '<input name="text" placeholder="Add a kind comment…" maxlength="300" autocomplete="off" aria-label="Write a comment" required>' +
+      '<button class="btn btn-primary btn-sm" type="submit">Post</button></form>', { label: "Comments" });
+  }
+
+  function openPost(postId) {
+    var post = S.getPost(postId);
+    if (!post) return;
+    U.openModal('<div class="post-modal">' + postCard(post) + "</div>", { wide: true, label: post.title });
+  }
+
+  // ---------- Click handlers shared by all pages ----------
+  function refreshFollowButtons(id) {
+    var on = S.isFollowing(id);
+    document.querySelectorAll('[data-follow="' + id + '"]').forEach(function (b) {
+      b.textContent = on ? "Following" : "Follow";
+      if (b.classList.contains("btn")) {
+        b.classList.toggle("btn-ghost", on);
+        b.classList.toggle(b.dataset.off || "btn-primary", !on);
+      }
+    });
+    var fc = document.querySelector('[data-follower-count="' + id + '"]');
+    if (fc) fc.textContent = U.formatCount(S.getFollowerCount(id));
+  }
+
+  window.Rizeup.actions = {
+    "close-modal": function () { U.closeModal(); },
+    "toggle-menu": function (el) {
+      var menu = el.nextElementSibling;
+      var wasHidden = menu.hidden;
+      closeMenus();
+      menu.hidden = !wasHidden;
+    },
+    like: function (el) {
+      var id = el.dataset.id, on = S.toggleLike(id), post = S.getPost(id);
+      document.querySelectorAll('[data-action="like"][data-id="' + id + '"]').forEach(function (b) {
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+        b.querySelector(".count").textContent = U.formatCount(S.getLikeCount(post));
+        b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+      });
+    },
+    save: function (el) {
+      var id = el.dataset.id, on = S.toggleSave(id);
+      document.querySelectorAll('[data-action="save"][data-id="' + id + '"]').forEach(function (b) {
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+        b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+      });
+      U.toast(on ? "Saved to your collection" : "Removed from saved");
+    },
+    share: function (el) {
+      var id = el.dataset.id, post = S.getPost(id);
+      S.sharePost(id);
+      var link = location.href.split("#")[0] + "#/post/" + id;
+      if (navigator.clipboard) navigator.clipboard.writeText(link).catch(function () {});
+      document.querySelectorAll('[data-share-count="' + id + '"]').forEach(function (s) { s.textContent = U.formatCount(S.getShareCount(post)); });
+      closeMenus();
+      U.toast("Link copied (demo link)");
+    },
+    comments: function (el) { openComments(el.dataset.id); },
+    "open-post": function (el) { openPost(el.dataset.id); },
+    follow: function (el) {
+      var id = el.dataset.id, on = S.toggleFollow(id);
+      refreshFollowButtons(id);
+      U.toast(on ? "You follow " + S.getCreator(id).name : "Unfollowed");
+    },
+    play: function (el) {
+      var m = el.closest(".media");
+      // Stop any other playing media first.
+      document.querySelectorAll(".media.playing").forEach(function (x) { if (x !== m) x.classList.remove("playing"); });
+      m.classList.toggle("playing");
+      var bar = m.querySelector(".progress span");
+      if (m.classList.contains("playing")) {
+        bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+        bar.onanimationend = function () { m.classList.remove("playing"); };
+      }
+    },
+    report: function (el) { closeMenus(); openReport(el.dataset.type, el.dataset.id); },
+    apply: function (el) {
+      var o = S.listOpportunities().find(function (x) { return x.id === el.dataset.id; });
+      var org = S.getOrg(o.orgId);
+      U.openModal(
+        '<form data-form="apply" data-id="' + o.id + '">' +
+        '<div class="dialog-icon">' + icon("briefcase") + "</div>" +
+        "<h2>Apply: " + esc(o.title) + "</h2>" +
+        '<p class="muted">' + esc(org.name) + " " + U.verifiedBadge() + " will see your Rizeup profile and work.</p>" +
+        '<label class="field"><span>Short message</span><textarea name="note" rows="3" maxlength="500" required placeholder="Say who you are and why you fit."></textarea></label>' +
+        '<div class="safety-inline">' + icon("shield") + " Reminder: real opportunities never ask you to pay to apply.</div>" +
+        '<div class="dialog-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button class="btn btn-primary" type="submit">Send application</button></div></form>',
+        { label: "Apply" });
+    },
+    interested: function (el) {
+      var on = S.toggleInterested(el.dataset.id);
+      el.textContent = on ? "Interested ✓" : "I'm interested";
+      el.classList.toggle("btn-ghost", on);
+      el.classList.toggle("btn-primary", !on);
+      U.toast(on ? "We told them you are interested" : "Removed");
+    },
+    message: function (el) {
+      var convId = S.startConversation(el.dataset.id, el.dataset.type);
+      U.closeModal();
+      location.hash = "#/messages/" + convId;
+    }
+  };
+
+  // Form submissions inside dialogs.
+  window.Rizeup.forms = {
+    report: function (form) {
+      var fd = new FormData(form);
+      S.report(form.dataset.type, form.dataset.id, fd.get("reason"), fd.get("details"));
+      U.openModal('<div class="center"><div class="dialog-icon ok">' + icon("shield") + "</div><h2>Thanks for your report</h2>" +
+        '<p class="muted">Our safety team will review it. (In this prototype, nothing is sent.)</p>' +
+        '<div class="dialog-actions center"><button class="btn btn-primary" data-action="close-modal">Done</button></div></div>', { label: "Report sent" });
+    },
+    comment: function (form) {
+      var input = form.querySelector("input");
+      var text = input.value.trim();
+      if (!text) return;
+      var c = S.addComment(form.dataset.id, text);
+      var list = document.getElementById("comment-list");
+      var empty = list.querySelector("li.muted");
+      if (empty) empty.remove();
+      list.insertAdjacentHTML("beforeend", commentHTML(c));
+      list.scrollTop = list.scrollHeight;
+      input.value = "";
+      var post = S.getPost(form.dataset.id);
+      document.querySelectorAll('[data-comment-count="' + post.id + '"]').forEach(function (s) { s.textContent = U.formatCount(S.getCommentCount(post)); });
+    },
+    apply: function (form) {
+      S.applyToOpportunity(form.dataset.id);
+      document.querySelectorAll('[data-action="apply"][data-id="' + form.dataset.id + '"]').forEach(function (b) {
+        b.textContent = "Applied ✓"; b.disabled = true; b.classList.replace("btn-primary", "btn-ghost");
+      });
+      U.closeModal();
+      U.toast("Application sent (demo)");
+    }
+  };
+
+  function closeMenus() { document.querySelectorAll(".menu:not([hidden])").forEach(function (m) { m.hidden = true; }); }
+
+  window.Rizeup.views = window.Rizeup.views || {};   // pages add themselves here
+  window.Rizeup.changes = window.Rizeup.changes || {}; // <select> change handlers by form name
+
+  window.Rizeup.components = {
+    media: media, tile: tile, postCard: postCard, creatorCard: creatorCard, creatorRow: creatorRow,
+    opportunityCard: opportunityCard, collabCard: collabCard, moreMenu: moreMenu,
+    openReport: openReport, openComments: openComments, openPost: openPost,
+    categoryLabel: categoryLabel, rolesText: rolesText, closeMenus: closeMenus
+  };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Home feed  (#/  and  #/following)
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  function render(params) {
+    var tab = params.tab === "following" ? "following" : "foryou";
+    var me = S.getCurrentUser();
+    var posts = S.getFeed(tab);
+
+    var tabs = '<div class="tabs" role="tablist">' +
+      '<a role="tab" href="#/" class="tab ' + (tab === "foryou" ? "active" : "") + '" aria-selected="' + (tab === "foryou") + '">For You</a>' +
+      '<a role="tab" href="#/following" class="tab ' + (tab === "following" ? "active" : "") + '" aria-selected="' + (tab === "following") + '">Following</a>' +
+      "</div>";
+
+    var composer = '<a href="#/create" class="card composer">' + U.avatar(me, "md") +
+      '<span class="composer-fake">Share your latest work, ' + esc(me.name.split(" ")[0]) + "…</span>" +
+      '<span class="composer-icons">' + icon("image") + icon("video") + icon("music") + icon("pen") + "</span></a>";
+
+    var list = posts.length ? posts.map(C.postCard).join("") :
+      '<div class="card empty">' + icon("users") + "<h3>Your Following feed is empty</h3>" +
+      '<p class="muted">Follow creators to see their new work here.</p><a class="btn btn-primary" href="#/explore">Find creators</a></div>';
+
+    // Right column (desktop only): suggestions + opportunities teaser
+    var suggestions = S.listCreators().filter(function (c) { return !S.isFollowing(c.id); }).slice(0, 5);
+    var opps = S.listOpportunities().slice(0, 3);
+    var aside =
+      '<div class="card side-card"><h3>Creators to follow</h3>' + suggestions.map(C.creatorRow).join("") +
+      '<a class="see-all" href="#/explore">See all</a></div>' +
+      '<div class="card side-card"><h3>Closing soon ' + U.verifiedBadge() + "</h3>" +
+      opps.map(function (o) {
+        var org = S.getOrg(o.orgId);
+        return '<a class="mini-opp" href="#/opportunities"><strong>' + esc(o.title) + '</strong><span class="muted small">' + esc(org.name) + " · " + U.daysLeft(o.deadline) + "</span></a>";
+      }).join("") + '<a class="see-all" href="#/opportunities">All opportunities</a></div>' +
+      '<p class="muted tiny side-foot">Rizeup prototype · Example data only</p>';
+
+    return '<div class="with-aside"><section class="feed">' +
+      '<h1 class="sr-only">Home feed</h1>' + tabs + composer + list +
+      '</section><aside class="aside">' + aside + "</aside></div>";
+  }
+
+  window.Rizeup.views = window.Rizeup.views || {};
+  window.Rizeup.views.feed = { title: "Home", render: render };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Explore  (#/explore  and  #/explore/<categoryId>)
+ * Categories, a creator search box, trending creators and popular work.
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  var CAT_ICON = { music: "music", art: "image", writing: "pen", film: "video", dance: "users", modeling: "user",
+    comics: "sparkle", photography: "image", books: "bookmark", fashion: "sparkle", more: "plus" };
+
+  function render(params) {
+    var catId = params.id || "";
+    var cat = catId ? S.getCategory(catId) : null;
+    var query = params.q || "";
+
+    var cats = '<div class="cat-grid">' + S.getCategories().map(function (c) {
+      return '<a href="#/explore/' + (c.id === catId ? "" : c.id) + '" class="cat-tile ' + (c.id === catId ? "active" : "") + '" style="background:linear-gradient(135deg,' + c.colors[0] + "," + c.colors[1] + ')">' +
+        icon(CAT_ICON[c.id] || "sparkle") + "<span>" + esc(c.label) + "</span></a>";
+    }).join("") + "</div>";
+
+    var search = '<form class="search" data-form="explore-search" role="search">' + icon("search") +
+      '<input name="q" value="' + esc(query) + '" placeholder="Search creators, roles or cities" aria-label="Search creators"></form>';
+
+    var creators = S.listCreators({ category: catId || null, query: query || null, limit: query ? 50 : 8 });
+    var heading = query ? 'Results for "' + esc(query) + '"' : cat ? "Trending in " + esc(cat.label) : "Trending creators";
+    var creatorGrid = creators.length ? '<div class="creator-grid">' + creators.map(C.creatorCard).join("") + "</div>" :
+      '<div class="card empty"><p class="muted">No creators found. Try another word.</p></div>';
+
+    var posts = cat ? S.getPostsByCategory(catId) :
+      S.getFeed("foryou").slice().sort(function (a, b) { return b.likes - a.likes; }).slice(0, 12);
+    var postGrid = posts.length ? '<div class="tile-grid">' + posts.map(C.tile).join("") + "</div>" :
+      '<div class="card empty"><p class="muted">No work in this category yet. Be the first to post!</p><a class="btn btn-primary" href="#/create">Create post</a></div>';
+
+    return '<section class="page">' +
+      '<header class="page-head"><div><h1>Explore</h1><p class="muted">Find creators and work you love.</p></div></header>' +
+      search + cats +
+      '<div class="section-head"><h2>' + heading + "</h2>" + (cat ? '<a class="link-btn" href="#/explore">Clear filter</a>' : "") + "</div>" +
+      creatorGrid +
+      (query ? "" : '<div class="section-head"><h2>' + (cat ? "Popular " + esc(cat.label) + " work" : "Popular work") + "</h2></div>" + postGrid) +
+      "</section>";
+  }
+
+  // Search form: put the query in the address (#/explore?q=...) so the back button works.
+  window.Rizeup.forms["explore-search"] = function (form) {
+    var q = form.q.value.trim();
+    location.hash = "#/explore" + (q ? "?q=" + encodeURIComponent(q) : "");
+  };
+
+  window.Rizeup.views.explore = { title: "Explore", render: render };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Creator profile  (#/profile/<creatorId>  or  #/profile/me)
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  function render(params) {
+    var id = params.id || "me";
+    var c = S.getCreator(id);
+    if (!c) return '<section class="page"><div class="card empty"><h3>Creator not found</h3><a class="btn btn-primary" href="#/explore">Explore</a></div></section>';
+    var isMe = id === "me";
+    var tab = params.tab === "saved" && isMe ? "saved" : "work";
+    var posts = tab === "saved" ? S.getSavedPosts() : S.getPostsByCreator(id);
+    var following = isMe ? c.following.length : c.following;
+    var cat = S.getCategory(c.category);
+
+    var actions = isMe
+      ? '<a class="btn btn-primary" href="#/create">' + icon("plus") + " New post</a>" +
+        '<button class="btn btn-ghost" data-action="reset-demo">' + icon("refresh") + " Reset demo</button>"
+      : '<button class="btn ' + (S.isFollowing(id) ? "btn-ghost" : "btn-primary") + '" data-action="follow" data-id="' + id + '" data-follow="' + id + '">' + (S.isFollowing(id) ? "Following" : "Follow") + "</button>" +
+        '<button class="btn btn-ghost" data-action="message" data-id="' + id + '" data-type="creator">' + icon("message") + " Message</button>" +
+        C.moreMenu("profile", id);
+
+    var links = (c.links || []).map(function (l) {
+      return '<a class="chip" href="' + esc(l.url) + '" data-action="demo-link">' + icon("link") + esc(l.label) + "</a>";
+    }).join("");
+
+    var grid = posts.length ? '<div class="tile-grid">' + posts.map(C.tile).join("") + "</div>" :
+      '<div class="card empty">' + (tab === "saved"
+        ? icon("bookmark") + '<p class="muted">Nothing saved yet. Tap the bookmark on any post.</p>'
+        : icon("image") + '<p class="muted">No work yet.</p>' + (isMe ? '<a class="btn btn-primary" href="#/create">Share your first work</a>' : "")) + "</div>";
+
+    return '<section class="page profile">' +
+      '<div class="cover" style="background:linear-gradient(120deg,' + c.colors[0] + "," + c.colors[1] + ')">' + U.art(c.id + "cover", c.colors, "waves") + "</div>" +
+      '<div class="profile-head card">' +
+      '<div class="profile-photo">' + U.avatar(c, "xl") + "</div>" +
+      '<div class="profile-main">' +
+      '<div class="profile-name-row"><h1>' + esc(c.name) + "</h1>" + (c.openToWork ? '<span class="badge badge-open">' + icon("briefcase") + " Open to work</span>" : "") + "</div>" +
+      '<p class="handle muted">@' + esc(c.handle) + " · " + icon("pin") + " " + esc(c.location) + "</p>" +
+      '<p class="roles">' + esc(C.rolesText(c)) + "</p>" +
+      '<p class="bio">' + esc(c.bio) + "</p>" +
+      '<div class="stats">' +
+      '<span><strong data-follower-count="' + id + '">' + U.formatCount(S.getFollowerCount(id)) + "</strong> followers</span>" +
+      "<span><strong>" + U.formatCount(following) + "</strong> following</span>" +
+      "<span><strong>" + S.getPostsByCreator(id).length + "</strong> works</span>" +
+      (cat ? '<a class="chip chip-sm" href="#/explore/' + cat.id + '">' + esc(cat.label) + "</a>" : "") +
+      "</div>" +
+      (links ? '<div class="links">' + links + "</div>" : "") +
+      '<div class="profile-actions">' + actions + "</div>" +
+      "</div></div>" +
+      '<div class="tabs" role="tablist">' +
+      '<a role="tab" class="tab ' + (tab === "work" ? "active" : "") + '" href="#/profile/' + id + '">' + icon("image") + " Work</a>" +
+      (isMe ? '<a role="tab" class="tab ' + (tab === "saved" ? "active" : "") + '" href="#/profile/me?tab=saved">' + icon("bookmark") + " Saved</a>" : "") +
+      "</div>" + grid + "</section>";
+  }
+
+  window.Rizeup.actions["demo-link"] = function () { U.toast("Example link — not a real website"); };
+  window.Rizeup.actions["reset-demo"] = function () {
+    if (!confirm("Clear everything you did in this session (likes, posts, messages)?")) return;
+    S.resetSession();
+    location.hash = "#/";
+    location.reload();
+  };
+
+  window.Rizeup.views.profile = { title: "Profile", render: render };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Opportunities board  (#/opportunities?category=..&location=..&kind=..)
+ * Only VERIFIED businesses, recruiters and scouts can post here.
+ * (The rule is checked in store.listOpportunities.)
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  function option(value, label, selected) {
+    return '<option value="' + esc(value) + '"' + (value === selected ? " selected" : "") + ">" + esc(label) + "</option>";
+  }
+
+  function safetyBox() {
+    return '<div class="card safety">' +
+      '<h3>' + icon("shield") + " Safety tips</h3><ul>" +
+      "<li><strong>Never pay to apply.</strong> Real jobs do not ask for fees.</li>" +
+      "<li><strong>Meet in public places</strong> and bring a friend to first meetings.</li>" +
+      "<li><strong>Check the Verified badge</strong> " + U.verifiedBadge() + " before you share personal details.</li>" +
+      "<li><strong>Keep chats on Rizeup</strong> until you trust the poster.</li>" +
+      "<li><strong>Report suspicious posts.</strong> Use the ⋯ menu on any post.</li>" +
+      "</ul></div>";
+  }
+
+  function render(params) {
+    var f = { category: params.category || "", location: params.location || "", kind: params.kind || "" };
+    var list = S.listOpportunities(f);
+
+    var filters = '<form class="filters" data-form="opp-filters" aria-label="Filter opportunities">' +
+      '<label class="select-wrap"><span class="sr-only">Category</span><select name="category">' + option("", "All categories", f.category) +
+      S.getCategories().map(function (c) { return option(c.id, c.label, f.category); }).join("") + "</select></label>" +
+      '<label class="select-wrap"><span class="sr-only">Location</span><select name="location">' + option("", "All locations", f.location) + option("remote", "Remote only", f.location) +
+      S.getOpportunityLocations().map(function (l) { return option(l, l, f.location); }).join("") + "</select></label>" +
+      '<label class="select-wrap"><span class="sr-only">Type</span><select name="kind">' + option("", "All types", f.kind) +
+      S.getOpportunityKinds().map(function (k) { return option(k, k, f.kind); }).join("") + "</select></label>" +
+      ((f.category || f.location || f.kind) ? '<a class="link-btn" href="#/opportunities">Clear</a>' : "") +
+      "</form>";
+
+    var cards = list.length ? list.map(C.opportunityCard).join("") :
+      '<div class="card empty">' + icon("filter") + '<p class="muted">No opportunities match these filters.</p><a class="btn btn-ghost" href="#/opportunities">Clear filters</a></div>';
+
+    return '<div class="with-aside"><section class="page">' +
+      '<header class="page-head"><div><h1>Opportunities</h1>' +
+      '<p class="muted">Jobs, castings, gigs, shows and modeling calls. ' + U.verifiedBadge() + " Posted only by verified businesses, recruiters and scouts.</p></div>" +
+      '<button class="btn btn-soft" data-action="post-opportunity">' + icon("plus") + " Post</button></header>" +
+      '<div class="safety-mobile">' + safetyBox() + "</div>" +
+      filters +
+      '<p class="muted small result-count">' + list.length + " opportunit" + (list.length === 1 ? "y" : "ies") + "</p>" +
+      '<div class="stack">' + cards + "</div>" +
+      '</section><aside class="aside">' + safetyBox() + "</aside></div>";
+  }
+
+  // Filters change the address, so each filter view has its own link.
+  function applyFilters(form) {
+    var q = [];
+    ["category", "location", "kind"].forEach(function (k) { if (form[k].value) q.push(k + "=" + encodeURIComponent(form[k].value)); });
+    location.hash = "#/opportunities" + (q.length ? "?" + q.join("&") : "");
+  }
+  window.Rizeup.forms["opp-filters"] = applyFilters;
+
+  window.Rizeup.changes["opp-filters"] = applyFilters;
+
+  window.Rizeup.actions["post-opportunity"] = function () {
+    U.openModal('<div class="center"><div class="dialog-icon">' + icon("shield") + "</div>" +
+      "<h2>Verified accounts only</h2>" +
+      '<p class="muted">To keep creators safe, only verified businesses, recruiters and scouts can post opportunities. ' +
+      "In the real app, they will apply for verification with company details and ID.</p>" +
+      '<p class="muted">Want to find people to work with? Use the Collab board — anyone can post there.</p>' +
+      '<div class="dialog-actions center"><button class="btn btn-ghost" data-action="close-modal">Close</button>' +
+      '<a class="btn btn-primary" href="#/collab" data-action="close-modal">Go to Collab board</a></div></div>', { label: "Verified accounts only" });
+  };
+
+  window.Rizeup.views.opportunities = { title: "Opportunities", render: render };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Collab board  (#/collab?category=..)
+ * Anyone can post a collaboration request.
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  function render(params) {
+    var cat = params.category || "";
+    var list = S.listCollabs({ category: cat });
+
+    var chips = '<div class="chip-row" role="group" aria-label="Filter by category">' +
+      '<a class="chip ' + (!cat ? "active" : "") + '" href="#/collab">All</a>' +
+      S.getCategories().map(function (c) {
+        return '<a class="chip ' + (c.id === cat ? "active" : "") + '" href="#/collab?category=' + c.id + '">' + esc(c.label) + "</a>";
+      }).join("") + "</div>";
+
+    var cards = list.length ? list.map(C.collabCard).join("") :
+      '<div class="card empty">' + icon("users") + '<p class="muted">No requests in this category yet.</p>' +
+      '<button class="btn btn-primary" data-action="new-collab">Post the first one</button></div>';
+
+    return '<section class="page page-narrow">' +
+      '<header class="page-head"><div><h1>Collab board</h1><p class="muted">Find people to create with. Anyone can post.</p></div>' +
+      '<button class="btn btn-primary" data-action="new-collab">' + icon("plus") + " Post request</button></header>" +
+      chips +
+      '<div class="collab-grid">' + cards + "</div></section>";
+  }
+
+  window.Rizeup.actions["new-collab"] = function () {
+    U.openModal(
+      '<form data-form="new-collab"><h2>New collab request</h2>' +
+      '<label class="field"><span>Title</span><input name="title" required maxlength="80" placeholder="Example: Singer needs a guitarist"></label>' +
+      '<div class="field-row">' +
+      '<label class="field"><span>Category</span><select name="category" required>' +
+      S.getCategories().map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="field"><span>Looking for</span><input name="lookingFor" required maxlength="40" placeholder="Example: Guitarist"></label></div>' +
+      '<label class="field"><span>Location</span><input name="location" maxlength="40" placeholder="City, or Remote" value="Remote"></label>' +
+      '<label class="field"><span>Details</span><textarea name="description" rows="3" required maxlength="400" placeholder="What is the project? What do you offer (pay, credit, split)?"></textarea></label>' +
+      '<div class="dialog-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button class="btn btn-primary" type="submit">Post request</button></div></form>',
+      { label: "New collab request" });
+  };
+
+  window.Rizeup.forms["new-collab"] = function (form) {
+    var d = new FormData(form);
+    S.createCollab({
+      title: d.get("title").trim(), category: d.get("category"), lookingFor: d.get("lookingFor").trim(),
+      location: (d.get("location") || "").trim() || "Remote", description: d.get("description").trim()
+    });
+    U.closeModal();
+    U.toast("Your request is live (this session only)");
+    location.hash = "#/collab";
+    window.Rizeup.app.render();
+  };
+
+  window.Rizeup.views.collab = { title: "Collab board", render: render };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Create post  (#/create)
+ * No real upload in this prototype: the user picks a cover style and
+ * the app draws the picture. The new post is kept for this session only.
+ *
+ * Later phase: replace the "cover style" part with a real file input,
+ * upload the file to storage, and save the post with store.createPost.
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  var TYPES = [
+    { id: "image",   label: "Image",   icon: "image", hint: "Art, photos, designs" },
+    { id: "video",   label: "Video",   icon: "video", hint: "Clips, reels, films" },
+    { id: "audio",   label: "Audio",   icon: "music", hint: "Songs, beats, voice" },
+    { id: "writing", label: "Writing", icon: "pen",   hint: "Poems, stories, pages" }
+  ];
+  var PALETTES = [
+    ["#5b3df5", "#22d3ee"], ["#ff5f6d", "#ffc371"], ["#11998e", "#38ef7d"],
+    ["#f857a6", "#ff5858"], ["#141e30", "#ef473a"], ["#f7971e", "#ffd200"]
+  ];
+  var SHAPES = ["circles", "waves", "grid", "sun", "blob", "stripes", "mountains", "rings"];
+
+  function render() {
+    return '<section class="page create">' +
+      '<header class="page-head"><div><h1>Create post</h1><p class="muted">Share your work with your fans.</p></div></header>' +
+      '<div class="create-grid">' +
+      '<form class="card create-form" data-form="create-post" novalidate>' +
+
+      '<fieldset><legend>1. Type of work</legend><div class="type-grid">' +
+      TYPES.map(function (t, i) {
+        return '<label class="type-card"><input type="radio" name="type" value="' + t.id + '"' + (i === 0 ? " checked" : "") + ">" +
+          '<span class="type-inner">' + icon(t.icon) + "<strong>" + t.label + '</strong><span class="muted tiny">' + t.hint + "</span></span></label>";
+      }).join("") + "</div></fieldset>" +
+
+      "<fieldset><legend>2. Your work</legend>" +
+      '<div class="dropzone" aria-hidden="true">' + icon("plus") + '<span><strong>File uploads come in a later phase.</strong><br><span class="muted small">For now, choose a cover style below.</span></span></div>' +
+      '<div class="field"><span>Cover colors</span><div class="swatches">' +
+      PALETTES.map(function (p, i) {
+        return '<label class="swatch" style="background:linear-gradient(135deg,' + p[0] + "," + p[1] + ')"><input type="radio" name="palette" value="' + i + '"' + (i === 0 ? " checked" : "") + '><span class="sr-only">Palette ' + (i + 1) + "</span></label>";
+      }).join("") + "</div></div>" +
+      '<label class="field"><span>Pattern</span><select name="shape">' + SHAPES.map(function (s) { return '<option value="' + s + '">' + s[0].toUpperCase() + s.slice(1) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="field writing-only" hidden><span>Your text</span><textarea name="excerpt" rows="4" maxlength="600" placeholder="Paste a poem or the first lines of your story"></textarea></label>' +
+      "</fieldset>" +
+
+      "<fieldset><legend>3. Details</legend>" +
+      '<label class="field"><span>Title <em class="req">*</em></span><input name="title" maxlength="80" required placeholder="Give your work a name"></label>' +
+      '<label class="field"><span>Caption</span><textarea name="caption" rows="3" maxlength="300" placeholder="Tell the story behind it"></textarea></label>' +
+      '<label class="field"><span>Category <em class="req">*</em></span><select name="category" required>' +
+      '<option value="">Choose a category</option>' +
+      S.getCategories().map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + "</option>"; }).join("") + "</select></label>" +
+      '<p class="form-error" role="alert" hidden></p>' +
+      "</fieldset>" +
+
+      '<div class="form-foot"><p class="muted small">' + icon("shield") + " Only post work you made or have the rights to share.</p>" +
+      '<button class="btn btn-primary btn-lg" type="submit">Publish</button></div>' +
+      "</form>" +
+
+      '<aside class="create-preview"><h2 class="small-caps">Preview</h2><div id="preview"></div></aside>' +
+      "</div></section>";
+  }
+
+  function readForm(form) {
+    var d = new FormData(form);
+    var palette = PALETTES[Number(d.get("palette")) || 0];
+    return {
+      type: d.get("type"), title: (d.get("title") || "").trim(), caption: (d.get("caption") || "").trim(),
+      category: d.get("category"), excerpt: (d.get("excerpt") || "").trim(),
+      colors: palette, shape: d.get("shape")
+    };
+  }
+
+  function updatePreview(form) {
+    var v = readForm(form);
+    form.querySelector(".writing-only").hidden = v.type !== "writing";
+    var fake = {
+      id: "preview", creatorId: "me", type: v.type, title: v.title || "Untitled work",
+      caption: v.caption || "Your caption will show here.", category: v.category || "more",
+      likes: 0, comments: 0, shares: 0, createdAt: new Date().toISOString(),
+      duration: v.type === "video" ? "0:30" : "1:00",
+      excerpt: v.excerpt || "Your text will show here.",
+      art: { colors: v.colors, shape: v.shape }
+    };
+    var me = S.getCurrentUser();
+    document.getElementById("preview").innerHTML = '<div class="card post preview-card">' +
+      '<header class="post-head"><span class="post-author">' + U.avatar(me, "md") + '<span class="who"><strong>' + esc(me.name) + '</strong><span class="muted small">' + esc(C.rolesText(me)) + " · now</span></span></span></header>" +
+      C.media(fake, false) +
+      '<div class="post-body"><h3 class="post-title">' + esc(fake.title) + "</h3><p>" + esc(fake.caption) + "</p></div></div>";
+  }
+
+  function mount(root) {
+    var form = root.querySelector('[data-form="create-post"]');
+    form.addEventListener("input", function () { updatePreview(form); });
+    form.addEventListener("change", function () { updatePreview(form); });
+    updatePreview(form);
+  }
+
+  window.Rizeup.forms["create-post"] = function (form) {
+    var v = readForm(form);
+    var err = form.querySelector(".form-error");
+    var missing = [];
+    if (!v.title) missing.push("a title");
+    if (!v.category) missing.push("a category");
+    if (missing.length) {
+      err.textContent = "Please add " + missing.join(" and ") + ".";
+      err.hidden = false;
+      (v.title ? form.category : form.title).focus();
+      return;
+    }
+    S.createPost(v);
+    U.toast("Published! Your post is at the top of the feed (this session only).");
+    location.hash = "#/";
+  };
+
+  window.Rizeup.views.create = { title: "Create post", render: render, mount: mount };
+})();
+
+</script>
+  <script>
+/*
+ * Page: Messages  (#/messages  and  #/messages/<conversationId>)
+ * Example conversations. Replies are fake (made by store.addAutoReply).
+ * Later phase: use a real-time service (for example WebSockets).
+ */
+(function () {
+  "use strict";
+  var S = window.Rizeup.store, U = window.Rizeup.ui, C = window.Rizeup.components;
+  var esc = U.esc, icon = U.icon;
+
+  function partner(conv) {
+    return conv.withType === "org" ? S.getOrg(conv.withId) : S.getCreator(conv.withId);
+  }
+
+  function listItem(conv, activeId) {
+    var p = partner(conv);
+    var last = conv.messages[conv.messages.length - 1];
+    var unread = S.isUnread(conv) && conv.id !== activeId;
+    return '<a href="#/messages/' + conv.id + '" class="conv ' + (conv.id === activeId ? "active " : "") + (unread ? "unread" : "") + '">' +
+      U.avatar(p, "md", conv.withType === "org") +
+      '<span class="conv-main"><span class="conv-top"><strong>' + esc(p.name) + "</strong>" + (p.verified ? U.verifiedBadge() : "") +
+      '<span class="muted tiny">' + (last ? U.timeAgo(last.time) : "") + "</span></span>" +
+      '<span class="muted small conv-last">' + (last ? (last.from === "me" ? "You: " : "") + esc(last.text) : "Say hello 👋") + "</span></span>" +
+      (unread ? '<span class="dot" aria-label="Unread"></span>' : "") + "</a>";
+  }
+
+  function bubble(m) {
+    return '<div class="bubble-row ' + (m.from === "me" ? "mine" : "") + '"><div class="bubble">' + esc(m.text) +
+      '<span class="bubble-time">' + U.clockTime(m.time) + "</span></div></div>";
+  }
+
+  function render(params) {
+    var activeId = params.id || "";
+    var convs = S.listConversations();
+    var active = activeId ? S.getConversation(activeId) : null;
+    if (active) S.markRead(active.id);
+
+    var list = '<div class="conv-list card"><h1 class="conv-list-title">Messages</h1>' +
+      convs.map(function (c) { return listItem(c, activeId); }).join("") + "</div>";
+
+    var chat;
+    if (!active) {
+      chat = '<div class="chat card chat-empty">' + icon("message") + "<h3>Your messages</h3>" +
+        '<p class="muted">Choose a conversation to start chatting.</p></div>';
+    } else {
+      var p = partner(active);
+      var profileLink = active.withType === "org" ? "#/opportunities" : "#/profile/" + p.id;
+      chat = '<div class="chat card">' +
+        '<header class="chat-head"><a href="#/messages" class="icon-btn back-btn" aria-label="Back to all messages">' + icon("back") + "</a>" +
+        '<a href="' + profileLink + '" class="post-author">' + U.avatar(p, "sm", active.withType === "org") +
+        '<span class="who"><strong>' + esc(p.name) + " " + (p.verified ? U.verifiedBadge() : "") + "</strong>" +
+        '<span class="muted small">' + esc(active.withType === "org" ? p.kind + " · " + p.location : C.rolesText(p)) + "</span></span></a>" +
+        C.moreMenu("message", active.id) + "</header>" +
+        '<div class="chat-body" id="chat-body">' +
+        '<div class="chat-notice">' + icon("shield") + " Keep chats on Rizeup. Never send money or passwords. Use ⋯ to report.</div>" +
+        active.messages.map(bubble).join("") + "</div>" +
+        '<form class="chat-form" data-form="chat" data-id="' + active.id + '">' +
+        '<input name="text" placeholder="Write a message…" autocomplete="off" maxlength="1000" aria-label="Write a message">' +
+        '<button class="icon-btn send-btn" type="submit" aria-label="Send">' + icon("send") + "</button></form></div>";
+    }
+
+    return '<section class="page messages ' + (active ? "has-active" : "") + '">' + list + chat + "</section>";
+  }
+
+  function mount(root) {
+    var body = root.querySelector("#chat-body");
+    if (body) body.scrollTop = body.scrollHeight;
+    var input = root.querySelector(".chat-form input");
+    if (input && window.matchMedia("(min-width: 900px)").matches) input.focus();
+  }
+
+  window.Rizeup.forms.chat = function (form) {
+    var input = form.text;
+    var text = input.value.trim();
+    if (!text) return;
+    var id = form.dataset.id;
+    var body = document.getElementById("chat-body");
+    body.insertAdjacentHTML("beforeend", bubble(S.sendMessage(id, text)));
+    input.value = "";
+    body.scrollTop = body.scrollHeight;
+    // Fake "typing…" and reply, so the demo feels alive.
+    body.insertAdjacentHTML("beforeend", '<div class="bubble-row typing-row"><div class="bubble typing"><span></span><span></span><span></span></div></div>');
+    body.scrollTop = body.scrollHeight;
+    setTimeout(function () {
+      var t = body.querySelector(".typing-row");
+      if (t) t.remove();
+      if (!document.body.contains(body)) { S.addAutoReply(id); return; }
+      body.insertAdjacentHTML("beforeend", bubble(S.addAutoReply(id)));
+      body.scrollTop = body.scrollHeight;
+      window.Rizeup.app.updateBadges();
+    }, 1300);
+  };
+
+  window.Rizeup.views.messages = { title: "Messages", render: render, mount: mount };
+})();
+
+</script>
+  <script>
+/*
+ * Rizeup — APP (router + click handling)
+ * ---------------------------------------------------------------
+ * The app is a "single page app": there is one HTML page, and the
+ * part after "#" in the address decides which page to show.
+ *   #/                     Home feed (For You)
+ *   #/following            Home feed (Following)
+ *   #/explore[/category]   Explore
+ *   #/profile/<id>         Creator profile ("me" = you)
+ *   #/opportunities        Opportunities board
+ *   #/collab               Collab board
+ *   #/create               Create post
+ *   #/messages[/<id>]      Messages
+ *   #/post/<id>            Opens one post in a pop-up over the feed
+ */
+(function () {
+  "use strict";
+  var R = window.Rizeup;
+  var S = R.store, U = R.ui;
+  var main = document.getElementById("app");
+
+  // ---------- Router ----------
+  function parseHash() {
+    var raw = (location.hash || "#/").slice(1);           // "/explore/music?x=1"
+    var qIndex = raw.indexOf("?");
+    var path = qIndex === -1 ? raw : raw.slice(0, qIndex);
+    var params = {};
+    if (qIndex !== -1) {
+      raw.slice(qIndex + 1).split("&").forEach(function (pair) {
+        var kv = pair.split("=");
+        if (kv[0]) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "");
+      });
+    }
+    var parts = path.split("/").filter(Boolean);
+    return { parts: parts, params: params };
+  }
+
+  function resolve(route) {
+    var p = route.parts, params = route.params;
+    switch (p[0] || "") {
+      case "":              return { view: "feed", nav: "home", params: params };
+      case "following":     params.tab = "following"; return { view: "feed", nav: "home", params: params };
+      case "explore":       params.id = p[1]; return { view: "explore", nav: "explore", params: params };
+      case "profile":       params.id = p[1] || "me"; return { view: "profile", nav: params.id === "me" ? "profile" : "explore", params: params };
+      case "opportunities": return { view: "opportunities", nav: "opportunities", params: params };
+      case "collab":        return { view: "collab", nav: "collab", params: params };
+      case "create":        return { view: "create", nav: "create", params: params };
+      case "messages":      params.id = p[1]; return { view: "messages", nav: "messages", params: params };
+      case "post":          return { view: "feed", nav: "home", params: params, openPost: p[1] };
+      default:              return { view: "feed", nav: "home", params: params };
+    }
+  }
+
+  var lastView = null;
+  function render() {
+    var r = resolve(parseHash());
+    var view = R.views[r.view];
+    U.closeModal();
+    main.innerHTML = view.render(r.params);
+    if (view.mount) view.mount(main, r.params);
+    document.title = view.title + " · Rizeup";
+    document.body.dataset.view = r.view;
+    document.body.classList.toggle("chat-open", r.view === "messages" && !!r.params.id);
+    // Scroll to top when the page changes (not when only a filter changes).
+    if (lastView !== r.view + (r.params.id || "")) window.scrollTo(0, 0);
+    lastView = r.view + (r.params.id || "");
+    setActiveNav(r.nav);
+    updateBadges();
+    if (r.openPost) R.components.openPost(r.openPost);
+  }
+
+  function setActiveNav(nav) {
+    document.querySelectorAll("[data-nav]").forEach(function (a) {
+      var on = a.dataset.nav === nav;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  function updateBadges() {
+    var n = S.getUnreadCount();
+    document.querySelectorAll("[data-unread]").forEach(function (b) {
+      b.textContent = n;
+      b.hidden = n === 0;
+    });
+  }
+
+  // ---------- One listener for all clicks, submits and changes ----------
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!e.target.closest(".menu-wrap")) R.components.closeMenus();
+    if (!el) return;
+    var fn = R.actions[el.dataset.action];
+    if (!fn) return;
+    if (el.tagName === "A" && el.getAttribute("href") === "#") e.preventDefault();
+    if (el.tagName === "BUTTON" && el.type === "submit" && el.form) return; // let the form submit
+    fn(el, e);
+  });
+
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest("[data-form]");
+    if (!form) return;
+    e.preventDefault();
+    if (!form.noValidate && !form.checkValidity()) { form.reportValidity(); return; }
+    var fn = R.forms[form.dataset.form];
+    if (fn) fn(form, e);
+  });
+
+  document.addEventListener("change", function (e) {
+    var form = e.target.closest("[data-form]");
+    if (form && R.changes[form.dataset.form]) R.changes[form.dataset.form](form, e);
+  });
+
+  // Fill in "you" in the side bar / top bar.
+  function renderShell() {
+    var me = S.getCurrentUser();
+    document.querySelectorAll("[data-me-avatar]").forEach(function (el) { el.innerHTML = U.avatar(me, el.dataset.meAvatar || "sm"); });
+    document.querySelectorAll("[data-me-name]").forEach(function (el) { el.textContent = me.name; });
+    document.querySelectorAll("[data-me-roles]").forEach(function (el) { el.textContent = me.roles.join(" • "); });
+    document.querySelectorAll("[data-icon]").forEach(function (el) { el.insertAdjacentHTML("afterbegin", U.icon(el.dataset.icon)); });
+  }
+
+  R.actions.skip = function () { main.focus(); };
+
+  window.addEventListener("hashchange", render);
+  R.app = { render: render, updateBadges: updateBadges };
+  renderShell();
+  render();
+})();
+
+</script>
+</body>
+</html>
