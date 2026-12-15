@@ -57,11 +57,20 @@
   }
 
   window.Rizeup.actions["demo-link"] = function () { U.toast("Example link — not a real website"); };
+  // Ask in our own dialog (some viewers block the browser's confirm() box).
   window.Rizeup.actions["reset-demo"] = function () {
-    if (!confirm("Clear everything you did in this session (likes, posts, messages)?")) return;
+    U.openModal('<div class="center"><div class="dialog-icon danger">' + icon("refresh") + "</div>" +
+      "<h2>Reset the demo?</h2>" +
+      '<p class="muted">This clears everything you did in this session: likes, saves, posts, comments and messages.</p>' +
+      '<div class="dialog-actions center"><button class="btn btn-ghost" data-action="close-modal">Cancel</button>' +
+      '<button class="btn btn-danger" data-action="reset-demo-confirm">Reset</button></div></div>', { label: "Reset demo" });
+  };
+  window.Rizeup.actions["reset-demo-confirm"] = function () {
     S.resetSession();
-    location.hash = "#/";
-    location.reload();
+    U.closeModal();
+    if (location.hash === "#/" || location.hash === "") window.Rizeup.app.render(); else location.hash = "#/";
+    window.Rizeup.app.updateBadges();
+    U.toast("Demo reset");
   };
 
   window.Rizeup.views.profile = { title: "Profile", render: render };
