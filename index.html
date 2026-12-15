@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Rizeup prototype: a social platform where creatives show their work, grow fans, collaborate and find real opportunities.">
+  <title>Rizeup</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#" data-action="skip">Skip to content</a>
+
+  <!-- Prototype banner -->
+  <div class="proto-banner" role="note"><span class="banner-long">Prototype · All people, companies and posts are made up · Nothing is uploaded or sent</span><span class="banner-short">Prototype · Example data only</span></div>
+
+  <!-- Top bar (phone only) -->
+  <header class="topbar">
+    <a href="#/" class="logo" aria-label="Rizeup home"><span class="logo-mark">R</span>Rizeup</a>
+    <div class="topbar-actions">
+      <a href="#/messages" class="icon-btn" data-nav="messages" data-icon="message" aria-label="Messages"><span class="nav-badge" data-unread hidden></span></a>
+      <a href="#/profile/me" class="icon-btn" data-nav="profile" aria-label="My profile"><span data-me-avatar="xs"></span></a>
+    </div>
+  </header>
+
+  <!-- Side bar (computer) -->
+  <nav class="sidebar" aria-label="Main">
+    <a href="#/" class="logo" aria-label="Rizeup home"><span class="logo-mark">R</span><span class="logo-text">Rizeup</span></a>
+    <a href="#/" class="nav-item" data-nav="home" data-icon="home"><span>Home</span></a>
+    <a href="#/explore" class="nav-item" data-nav="explore" data-icon="explore"><span>Explore</span></a>
+    <a href="#/opportunities" class="nav-item" data-nav="opportunities" data-icon="briefcase"><span>Opportunities</span></a>
+    <a href="#/collab" class="nav-item" data-nav="collab" data-icon="users"><span>Collab board</span></a>
+    <a href="#/messages" class="nav-item" data-nav="messages" data-icon="message"><span>Messages</span><span class="nav-badge" data-unread hidden></span></a>
+    <a href="#/profile/me" class="nav-item" data-nav="profile" data-icon="user"><span>Profile</span></a>
+    <a href="#/create" class="btn btn-primary btn-lg create-btn" data-icon="plus"><span>Create</span></a>
+    <a href="#/profile/me" class="me-card">
+      <span data-me-avatar="sm"></span>
+      <span class="who"><strong data-me-name></strong><span class="muted small" data-me-roles></span></span>
+    </a>
+  </nav>
+
+  <!-- Page content is drawn here by js/app.js -->
+  <main id="app" class="main" tabindex="-1"></main>
+
+  <!-- Bottom navigation (phone only) -->
+  <nav class="bottomnav" aria-label="Main">
+    <a href="#/" data-nav="home" data-icon="home"><span>Home</span></a>
+    <a href="#/explore" data-nav="explore" data-icon="explore"><span>Explore</span></a>
+    <a href="#/create" data-nav="create" class="bottom-create" aria-label="Create post" data-icon="plus"></a>
+    <a href="#/opportunities" data-nav="opportunities" data-icon="briefcase"><span>Jobs</span></a>
+    <a href="#/collab" data-nav="collab" data-icon="users"><span>Collab</span></a>
+  </nav>
+
+  <div id="modal-root" class="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Order matters: data → store → helpers → components → pages → app -->
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/views/feed.js"></script>
+  <script src="js/views/explore.js"></script>
+  <script src="js/views/profile.js"></script>
+  <script src="js/views/opportunities.js"></script>
+  <script src="js/views/collab.js"></script>
+  <script src="js/views/create.js"></script>
+  <script src="js/views/messages.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
